@@ -1,5 +1,36 @@
 {
-  "intent": "Rev A coupon signal flow and passive values specified by README.md, D13 and D16. Hand-maintained design assertions from circuit roles and manufacturer pin tables, not an export of design.py. Null means deliberately unconnected.",
+  "intent": "Rev A coupon signal flow, passive values and fitted assembly identities from README.md, D13, D16, D20 and the corresponding manufacturer and vendor listings. Hand-maintained design assertions, not an export of design.py. Null means deliberately unconnected.",
+  "lcsc": {
+    "refs": {
+      "C1":"C14663", "C2":"C14663", "C3":"C14663", "C4":"C14663",
+      "C5":"C14663", "C6":"C14663", "C7":"C14663", "C8":"C14663",
+      "C9":"C15849", "C17":"C14858", "C18":"C14858",
+      "D1":"C2286", "J1":"C295747", "Q1":"C15127", "Q2":"C15127", "Q3":"C15127",
+      "R1":"C22775", "R2":"C22775", "R3":"C25803", "R4":"C25803",
+      "R5":"C23164", "R6":"C23164", "R7":"C25804", "R8":"C25804", "R9":"C25804", "R10":"C25804",
+      "R11":"C21189", "R12":"C21189", "R13":"C25804", "R14":"C25803", "R15":"C21190",
+      "S1":"C221841",
+      "U1":"C266128", "U2":"C266128", "U3":"C266128", "U4":"C266128", "U5":"C266128", "U6":"C266128",
+      "U7":"C98457", "U8":"C98457"
+    },
+    "parts": {
+      "C14663":{"mpn":"CC0603KRX7R9BB104","value":"100nF"},
+      "C14858":{"mpn":"CL10C101JB8NNNC","value":"100pF"},
+      "C15127":{"mpn":"AO3401A","value":"AO3401A"},
+      "C15849":{"mpn":"CL10A105KB8NNNC","value":"1uF"},
+      "C21189":{"mpn":"0603WAF0000T5E","value":"0R"},
+      "C21190":{"mpn":"0603WAF1001T5E","value":"1k"},
+      "C221841":{"mpn":"PCM12SMTR","value":"PCM12SMTR"},
+      "C22775":{"mpn":"0603WAF1000T5E","value":"100R"},
+      "C2286":{"mpn":"KT-0603R","value":"KT-0603R"},
+      "C23164":{"mpn":"0603WAF470KT5E","value":"4R7"},
+      "C25803":{"mpn":"0603WAF1003T5E","value":"100k"},
+      "C25804":{"mpn":"0603WAF1002T5E","value":"10k"},
+      "C266128":{"mpn":"DRV5055A3QDBZR","value":"DRV5055A3QDBZR"},
+      "C295747":{"mpn":"S2B-PH-SM4-TB(LF)(SN)","value":"S2B-PH-SM4-TB"},
+      "C98457":{"mpn":"CD74HC4067SM96","value":"CD74HC4067SM96"}
+    }
+  },
   "passive_sources": {
     "R1-R13, C1-C20": "README.md: How the circuit works, Parts, and T5-T6; rev A schematic drawing for reference and pin assignments, including the unpopulated filter positions.",
     "R14-R15": "Rev A schematic drawing and README.md: Optional battery. R14 holds Q3 gate at ground; R15 limits the raw-pack warning LED current.",

@@ -37,11 +37,13 @@
     },
     "F_Paste.gtp": {
       "function": "Paste,Top",
-      "objects": 0
+      "objects": 0,
+      "pad_flashes": 0
     },
     "B_Paste.gbp": {
       "function": "Paste,Bot",
-      "objects": 156
+      "objects": 140,
+      "pad_flashes": 140
     },
     "Edge_Cuts.gm1": {
       "function": "Profile,NP",

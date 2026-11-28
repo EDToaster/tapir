@@ -35,6 +35,7 @@ $k python3 tools/check_silk.py
 $k python3 tools/check_mechanical.py
 $k python3 tools/check_analog.py
 $k python3 tools/export_fab.py
+python3 tools/check_assembly_bom.py fab/tmr-coupon-revA-bom-jlc.csv
 $k python3 tools/check_cpl.py
 "${CAM_PYTHON:-python3}" tools/check_cam.py
 "${CAM_PYTHON:-python3}" tools/check_gerber_silk.py

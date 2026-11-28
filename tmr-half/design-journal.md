@@ -8,7 +8,7 @@ This file tells the story. The authoritative records stay where they were:
 - [analog-readout.md](analog-readout.md): the readout reasoning and arithmetic
 - [coupon/README.md](coupon/README.md): the coupon's circuit, layout, ordering steps and test plan
 
-State as of 2026-11-27: the coupon has been through three independent review passes and two rounds of fixes. The third pass (at commit `764da23`) found no file defect and ended "ready with conditions"; every remaining condition is the owner's to settle (see the coupon README's [Before you pay](coupon/README.md#before-you-pay) list). Nothing has been ordered, built or measured, so every electrical and magnetic number here is a **drawing** value or an estimate unless it says otherwise.
+State as of 2026-11-28: the third independent review pass (at commit `764da23`) found no file defect and ended "ready with conditions". The Proposed D20 Hall substitution came after that pass and had its own independent review (at `504b57d`), also "ready with conditions": no blockers or major findings, four minor findings and seven nits. See the coupon README's [Before you pay](coupon/README.md#before-you-pay) list for the remaining bench and owner checks. Nothing has been ordered, built or measured, so every electrical and magnetic number here is a **drawing** value or an estimate unless it says otherwise.
 
 ## Decisions at a glance
 

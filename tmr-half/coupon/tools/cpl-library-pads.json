@@ -5,7 +5,7 @@
   "origins_10mil": {
     "C14663": [4000,3000], "C14858": [4000,3000], "C15127": [395.2755,303.29],
     "C15849": [4000,3000], "C21189": [4000,3000], "C21190": [4000,3000],
-    "C221841": [4000,2998.4255], "C22775": [4000,3000], "C22859": [4000,3000],
+    "C221841": [4000,2998.4255], "C22775": [4000,3000],
     "C2286": [4000.8828,3003.1398], "C25803": [4000,3000], "C25804": [4000,3000],
     "C23164": [4000,3000], "C266128": [395.2755,303.29],
     "C295747": [4000,3011.122], "C98457": [4000,3000]
@@ -14,11 +14,11 @@
   "board_datum": {"C221841": "midpoint of locator holes; all other coupon footprints use the library package origin"},
   "land_pattern_allowances_mm": {
     "C15127": {
-      "source": "KiCad 10.0.8 Package_TO_SOT_SMD:SOT-23 nominal row x=+/-0.9375 mm in assembler view, compared with EasyEDA C15127 x=+/-1.15 mm. Origins are package-centred; this is a land-spacing allowance, not a translation.",
+      "source": "Measured coupon pad minus EasyEDA pad centres in the unrotated assembler view: KiCad SOT-23 row x=+/-0.9375 mm, C15127 x=+/-1.15 mm. Both origins are package-centred.",
       "pads": {"1": [-0.2125,0], "2": [-0.2125,0], "3": [0.2125,0]}
     },
     "C266128": {
-      "source": "TI DBZ0003A https://www.ti.com/lit/ds/symlink/drv5055.pdf and coupon toe limits in footprints.py:sensor. Assembler-view row x=1.05 and extended land 3 x=-1.225, versus the EasyEDA model x=+/-1.15 (same model UUID as C15127).",
+      "source": "Measured coupon pad minus EasyEDA pad centres in the unrotated assembler view: coupon row x=1.05 and extended land 3 x=-1.225, EasyEDA x=+/-1.15 (same model UUID as C15127). These are land-centre deltas, not TI dimensions or a datum translation.",
       "pads": {"1": [-0.100,0], "2": [-0.100,0], "3": [-0.075,0]}
     }
   },
@@ -31,7 +31,6 @@
     "C21190": [["2",0.753,0],["1",-0.753,0]],
     "C221841": [["1",-2.25,1.4],["2",0.75,1.4],["3",2.25,1.4],["4",3.65,0.6],["4",3.65,-1.4],["4",-3.65,-1.4],["4",-3.65,0.6]],
     "C22775": [["2",0.753,0],["1",-0.753,0]],
-    "C22859": [["2",0.753,0],["1",-0.753,0]],
     "C2286": [["2",-0.75,0],["1",0.75,0]],
     "C23164": [["2",0.753,0],["1",-0.753,0]],
     "C25803": [["2",0.753,0],["1",-0.753,0]],

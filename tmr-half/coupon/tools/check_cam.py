@@ -6,6 +6,7 @@ pad or via, that the outline is closed and matches the board bounds, and that th
 """
 import json
 import sys
+from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
 from gerbonara import GerberFile, ExcellonFile
@@ -41,6 +42,17 @@ for suffix, ident in layers.items():
         sys.exit(f"malformed or empty {suffix}: {tag}")
     out["layers"][suffix] = {"function": tag, "objects": len(g.objects)}
     key = suffix.split(".")[0]
+    if key in native["paste"]:
+        got = Counter()
+        for o in g.objects:
+            refs = o.attrs.get(".C", ())
+            if not isinstance(o, Flash) or not o.polarity_dark or len(refs) != 1:
+                sys.exit(f"{suffix}: expected only positive pad flashes with reference tags")
+            got[refs[0]] += 1
+        expected = Counter(native["paste"][key])
+        if got != expected:
+            sys.exit(f"{suffix}: stencil flashes differ: missing {dict(expected - got)}, extra {dict(got - expected)}")
+        out["layers"][suffix]["pad_flashes"] = sum(got.values())
     if key in native:
         got = sorted((o.attrs[".P"][0], o.attrs[".P"][1], round(o.x, 4), round(o.y, 4),
                       (o.attrs.get(".N") or ("",))[0])

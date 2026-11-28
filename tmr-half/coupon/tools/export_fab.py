@@ -8,16 +8,20 @@ import csv
 import json
 import math
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from collections import defaultdict
+from pathlib import Path
 import pcbnew as k
 from design import ROOT, STEM, REV, circuit
 
 FAB = ROOT / "fab"
 NAME = f"{STEM}-rev{REV}"
-LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
+LAYERS = "F.Cu,B.Cu,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
+PASTE = {"F_Paste": k.F_Paste, "B_Paste": k.B_Paste}
 # Rotation offsets for the exact JLCPCB part numbers, verified against the assembly library
 # by check_cpl.py. A different package/library part must be checked even if its footprint name matches.
 ROTATION = {"C15127": 180, "C266128": 180, "C98457": 270,
@@ -46,6 +50,22 @@ def make_gerbers():
             f.unlink()
     plots.mkdir(parents=True, exist_ok=True)
     run("pcb", "export", "gerbers", "--precision", "6", "--layers", LAYERS, "--subtract-soldermask", "-o", plots, pcb)
+    # Keep the canonical board and all other output layers intact. KiCad's DNP
+    # Fab-layer plotting options do not remove stencil openings.
+    with tempfile.TemporaryDirectory(dir=ROOT / "build") as temp:
+        copy = Path(temp) / pcb.name
+        project = pcb.with_suffix(".kicad_pro")
+        shutil.copy2(project, copy.with_suffix(".kicad_pro"))
+        stencil = k.LoadBoard(str(pcb))
+        for fp in stencil.GetFootprints():
+            if fp.IsDNP():
+                for pad in fp.Pads():
+                    layers = pad.GetLayerSet()
+                    for layer in PASTE.values():
+                        layers.RemoveLayer(layer)
+                    pad.SetLayerSet(layers)
+        k.SaveBoard(str(copy), stencil)
+        run("pcb", "export", "gerbers", "--precision", "6", "--layers", "F.Paste,B.Paste", "-o", plots, copy)
     run("pcb", "export", "drill", "--excellon-units", "mm", "--excellon-separate-th", "-o", plots, pcb)
     for f in plots.glob("*.gbrjob"):
         f.unlink()
@@ -100,7 +120,7 @@ def make_placement(board):
 
 def native(board):
     truth = {"PTH": [], "NPTH": [], "F_Cu": [], "B_Cu": [], "vias": [], "switches": {},
-             "silk_text": {"F": [], "B": []}}
+             "silk_text": {"F": [], "B": []}, "paste": {key: [] for key in PASTE}}
     edge = board.GetBoardEdgesBoundingBox()
     truth["outline_bounds_mm"] = [k.ToMM(edge.GetX()), -k.ToMM(edge.GetBottom()),
                                   k.ToMM(edge.GetRight()), -k.ToMM(edge.GetY())]
@@ -123,6 +143,10 @@ def native(board):
         for item in fp.GraphicalItems():
             text(item)
         for p in fp.Pads():
+            if not fp.IsDNP():
+                for key, layer in PASTE.items():
+                    if p.IsOnLayer(layer):
+                        truth["paste"][key].append(fp.GetReference())
             x, y = (v / 1e6 for v in p.GetPosition()); d = p.GetDrillSize()
             if d.x:
                 assert d.x == d.y, "slot needs manual review"
