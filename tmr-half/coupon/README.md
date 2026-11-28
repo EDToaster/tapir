@@ -1,8 +1,8 @@
 # TMR half test coupon, rev A
 
-A 2 × 3 key test board for the [TMR half](../README.md) keyboard. It carries the same sensor cell, the same multiplexer and the same sensor power switch that the 28-key board would use, so the open questions in [design-decisions.md](../design-decisions.md) can be answered with measurements before the full board is drawn.
+A 2 × 3 key test board for the [TMR half](../README.md) keyboard. It tests the proposed DRV5055A3 Hall sensor, dual 16:1 muxes and switchable sensor rails before choosing the 28-key board configuration in [design-decisions.md](../design-decisions.md).
 
-**Status: rev A rebuilt for second review; not ordered.** The CAD and CAM gates pass. Nothing has been measured on hardware. Ordering needs the owner's approval ([AGENTS.md](../AGENTS.md)).
+**Status: rev A rebuilt with the D20 Hall substitution; not ordered.** The CAD and CAM gates pass. Nothing has been measured on hardware. Ordering needs the owner's approval ([AGENTS.md](../AGENTS.md)).
 
 ![Top side](docs/board-top.png)
 
@@ -14,11 +14,10 @@ The schematic is [tmr-coupon.kicad_sch](tmr-coupon.kicad_sch) ([picture](docs/sc
 
 | Question | How the coupon answers it |
 | --- | --- |
-| How strong is the field at rest and at bottom-out? | Six sensor cells at the Partial-Gauss position. T1 compares 1.2 mm and 1.6 mm boards and checks the margin for 0.500 and 0.75 sensitivity. |
+| How strong is the field at rest and at bottom-out? | Six Hall cells at the Partial-Gauss position. T1 compares travel swing and A3 clipping margin on 1.2 mm and 1.6 mm boards. |
 | Is the cheap 74HC4067 fast enough? | Both muxes are the CD74HC4067SM96 proposed in D7, wired the way the full board would be. |
-| How much does the bypass capacitor matter? | Rail A (K1–K3) has the datasheet 100 nF per sensor. Rail B (K4–K6) has 10 nF. |
-| Does the optional output capacitor help or hurt? | K2 and K5 have 100 pF on the sensor output. Their neighbours have empty pads. |
-| What does pulsing the sensor power cost? | Each rail has a switch, a 10 Ω current shunt and a voltage monitor. T6 checks when a key reading becomes valid after power-on. |
+| How quiet is the baseline build? | Both rails use 100 nF per sensor. Direct output-capacitor positions are empty per TI's stability guidance. T2 measures noise and any benefit from averaging. |
+| What does pulsing the sensor power cost? | Each rail has a switch, a 4.7 Ω current shunt and a voltage monitor. T5 measures current; T6 checks when a key reading becomes valid after power-on. |
 | Does an RC filter in front of the ADC help? | 0 Ω links and empty capacitor pads sit at both ADC inputs. |
 | Does the optional battery path work? | The JST-PH connector feeds the module's B+ pad through Q3 and a slide switch. A warning LED is connected on the battery side of both. |
 
@@ -26,13 +25,21 @@ The schematic is [tmr-coupon.kicad_sch](tmr-coupon.kicad_sch) ([picture](docs/sc
 
 A short tour for someone new to analog circuits.
 
-- **Sensor cell.** Each key has one TMR2617S on the bottom of the board, 4.40 mm south of the switch centre. It has three pins: supply, ground, and an output voltage that moves as the magnet in the switch comes closer. A small capacitor next to it steadies its supply.
+- **Sensor cell.** Each key has a DRV5055A3QDBZR on the bottom of the board, 4.40 mm south of the switch centre (**drawing**). Pin 1 is VCC, pin 2 OUT, and pin 3 GND. Both magnet polarities are readable; T1 determines whether a press increases or decreases the reading.
 - **Multiplexer.** The controller only has three free analog inputs, so a 16:1 analog switch (U7, U8) picks one sensor at a time and connects it to one ADC pin. Four select lines S0–S3 carry a binary address from 0 to 15. Both muxes share the select lines, so both muxes present their selected inputs at once. The SAADC samples the two inputs sequentially.
 - **Channel map.** Key inputs on each mux are separated by grounded inputs. Key and ground addresses: Addresses 1, 3 and 5 carry K1/K2/K3 on A and K4/K5/K6 on B. Addresses 0, 2, 4, 6 and 8–15 read ground. Rail-monitor addresses: Both monitors use address 7. Grounded addresses give a zero reading for offset and settling tests.
 - **Rail switch.** Q1 and Q2 are P-channel MOSFETs between the module's 3.3 V pin and the two sensor rails. Each 100 kΩ gate pull-down keeps its rail on by default. A high on PWR_A_N or PWR_B_N turns that rail off.
-- **Shunt.** Each rail has a 10 Ω current-sense resistor. A reading of 1 mV across it means 100 µA. The expected steady drop is up to about 11 mV: three sensors at up to 300 µA each plus 3.3 V / 20 kΩ = 165 µA for the monitor, or 1.065 mA × 10 Ω = 10.65 mV at nominal values ([MDT datasheet, p. 4](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf), **drawing** plus calculation).
-- **Rail monitor.** Two 10 kΩ resistors halve each sensor rail into its MON channel. Use the monitor from the same rail and ADC channel as the key. After subtracting the ground reading from each, divide the key reading by twice the MON reading to get Vout / Vsensor. Sample them close together with the rail on and stable. Skip the calculation if MON is near zero. See [Supply and reference](../analog-readout.md#supply-and-reference).
-- **ADC filter pads.** R11 and R12 are 0 Ω links and C19 and C20 are empty. Swap in a resistor and capacitor to try a filter without a new board.
+- **Shunt.** R5/R6 are 4.7 Ω; 1 mV across either corresponds to about 0.213 mA. See the loaded-voltage and current checks below.
+- **Rail monitor.** Each pair of 10 kΩ resistors halves the sensor rail into MON. Its 100 pF capacitor filters the divider node. MON measures voltage; measure the drop across R5/R6 for current. For calibration use the same-rail ground-subtracted ratio and reject samples outside the verified rail window. See [Supply and reference](../analog-readout.md#supply-and-reference).
+- **ADC filter pads.** R11 and R12 are 0 Ω links and C19 and C20 are empty. To try a filter, replace a link with a series resistor before fitting its corresponding ADC-side cap. Keep the six direct OUT cap positions empty.
+
+### Sensor rail budget
+
+The [TI Rev. C §§5.3 and 5.5](https://www.ti.com/lit/ds/symlink/drv5055.pdf) operating range is 3.0–3.63 V, with 2 mA typical and 4 mA maximum per sensor at 3.3 V and zero field (**drawing**). Three sensors plus the 20 kΩ MON divider draw roughly 6.16 mA typical or 12.17 mA at that specified maximum. At nominal 3.3 V, even 10 Ω would leave approximately 3.18 V at 12.17 mA. The older [TI Rev. B §6.5](https://www.mouser.com/datasheet/2/405/1/drv5055-2402798.pdf) table lists 6/10 mA typical/max without a voltage-specific test condition. With an unknown vendor lot, 30.18 mA and a 10 Ω shunt would drop about 0.302 V even before the FET and trace losses.
+
+Keep the new 4.7 Ω ±1% shunts. The [AO3401A datasheet, p. 2](https://www.aosmd.com/sites/default/files/res/datasheets/AO3401A.pdf) gives 85 mΩ maximum at −2.5 V gate drive under its room-temperature test condition (**drawing**). Allow 0.15 Ω for the on FET and 0.10 Ω for the remaining path (**allowances**). At 30.19 mA and +1% shunt tolerance, the path drop is about 0.151 V; a loaded 3.30 V source then leaves about 3.15 V. For the Rev. C case the corresponding drop is about 0.061 V. Require at least 3.16 V on the loaded module output and verify 3.0–3.63 V at the sensors whenever readings are accepted, on USB and over the intended battery range. Measure both rails and the worst key positions. Capture turn-on droop at J3 and check directly at the farthest sensor if the margin is small. This is a calculated design budget; clone output tolerance, FET temperature, actual lot current and inrush need bench verification.
+
+The nominal shunt drop is about 29 mV typical or 57 mV at 12.17 mA, and about 142 mV at the older current limit (**allowances**). Subtract the divider current using the local sensor rail divided by 20 kΩ. A drop above the Rev. C expectation is a reason to check part marking, lot and rail behavior before treating it as an assembly fault. Stop if the measured sensor rail is below 3.0 V after settling or the corrected current exceeds the older bound plus measurement uncertainty.
 
 ## Pin map
 
@@ -60,7 +67,7 @@ J3 is an exposed bench header, without added ESD protection or a fuse. Clip grou
 | --- | --- |
 | Board | 92 × 50 mm, 2 layers, 2 mm corner radius (**drawing**). T1 compares nominal 1.2 mm and 1.6 mm. |
 | Keys | 19.05 mm pitch, 3 columns × 2 rows |
-| Assembled parts | One-sided assembly on the bottom. 42 placements. |
+| Assembled parts | One-sided assembly on the bottom. 40 placements. |
 | Hand-fitted | Controller on the top, six switches pressed in from the top |
 | Mounting | Four M2 holes at 3 mm from each corner |
 | Antenna | No copper on either layer under the controller's antenna end |
@@ -111,21 +118,20 @@ The full list with part numbers is [bom.csv](bom.csv). The files JLCPCB needs ar
 
 | Refs | Part | LCSC | JLC class |
 | --- | --- | --- | --- |
-| U1–U6 | MDT TMR2617S-AAC-0.500-500, SOT-23-3 | [C55130211](https://www.lcsc.com/product-detail/C55130211.html) | Extended |
+| U1–U6 | TI DRV5055A3QDBZR, DBZ SOT-23 | [C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) | Extended |
 | U7, U8 | TI CD74HC4067SM96, SSOP-24 | [C98457](https://www.lcsc.com/product-detail/C98457.html) | Extended |
 | Q1–Q3 | AO3401A P-MOSFET, SOT-23 | C15127 | Basic |
 | J1 | JST S2B-PH-SM4-TB(LF)(SN) | C295747 | Extended |
 | S1 | C&K PCM12SMTR, 300 mA at 6 V DC | [C221841](https://jlcpcb.com/partdetail/CK-PCM12SMTR/C221841) | Extended |
 | D1 | KENTO KT-0603R red warning LED | [C2286](https://jlcpcb.com/partdetail/C2286) | Basic |
 | R15 | 1 kΩ 0603WAF1001T5E | [C21190](https://jlcpcb.com/partdetail/C21190) | Basic |
-| C1–C3, C7, C8 | 100 nF 0603 | C14663 | Basic |
-| C4–C6 | 10 nF 0603 | C57112 | Basic |
-| C12, C15, C17, C18 | 100 pF C0G 0603 | C14858 | Basic |
+| C1–C8 | 100 nF 0603 | C14663 | Basic |
+| C17, C18 | 100 pF C0G 0603, MON | C14858 | Basic |
 | C9 | 1 µF 0603 | C15849 | Basic |
-| R1, R2 / R3, R4 / R5, R6 | 100 Ω / 100 kΩ / 10 Ω 0603 | C22775 / C25803 / C22859 | Basic |
+| R1, R2 / R3, R4 / R5, R6 | 100 Ω / 100 kΩ / 4.7 Ω 0603 | C22775 / C25803 / [C23164](https://jlcpcb.com/partdetail/C23164) | Basic |
 | R7–R10, R13 / R11, R12 | 10 kΩ / 0 Ω 0603 | C25804 / C21189 | Basic |
 
-Not fitted on purpose: C11, C13, C14, C16 (output capacitor positions) and C19, C20 (ADC filter capacitors). Paste intentionally remains on these pads for later hand fitting.
+Leave C11–C16 (direct OUT capacitor positions) and C19/C20 (optional ADC filters) unfitted. The paste apertures remain for the existing lands; inspect for bridges. TI [Rev. C §§7.1.3 and 7.4](https://www.ti.com/lit/ds/symlink/drv5055.pdf) warns that adding a capacitor directly to OUT can destabilize it and recommends at least 10 nF close to VCC. The original nominal 10 nF on rail B leaves no tolerance or derating margin, so both rails now use 100 nF per sensor. The 100 pF MON caps see the 10 kΩ/10 kΩ dividers rather than OUT.
 
 You supply and fit by hand:
 
@@ -136,11 +142,9 @@ You supply and fit by hand:
 
 ### Sensor stock
 
-On 2026-11-27, [JLCPCB C55130211](https://jlcpcb.com/partdetail/58850683-TMR2617S_AAC_0_500500/C55130211) showed zero stock, Extended, with a minimum buy of 18. At its displayed estimate of $0.5015 each, 18 cost about $9.03 before any fees or tax. [LCSC C55130211](https://www.lcsc.com/product-detail/C55130211.html) also showed out of stock, with minimum 1, multiple 1, and a reference price of $0.4989 for one. Recheck both listings and the price before buying.
+The owner reported 6,027 pieces at about $0.52 each at the last [JLCPCB C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) check. That snapshot does not reserve stock or include Extended fees. Each assembled coupon needs six plus any assembly allowance. Verify the live part choice and quote before release. If hand fitting instead, deselect U1–U6 in the assembly order and use the exact [LCSC C266128](https://www.lcsc.com/product-detail/Magnetic-Sensors_Texas-Instruments-DRV5055A3QDBZR_C266128.html) or the same TI MPN from another distributor. Source risk remains: one silicon supplier and one qualified gain/package. Check the exact marking and orientation before soldering.
 
-For a fully assembled coupon, pre-order C55130211 in the JLCPCB Parts Library. Wait until your library shows enough available parts for the boards and any assembly allowance shown by JLCPCB. Each board uses six sensors. Eighteen pieces may be insufficient for two assembly orders. JLCPCB keeps pre-ordered parts for PCBA and does not ship them separately. Lead time is unconfirmed.
-
-If you choose to hand-solder the sensors, deselect U1–U6 in the assembly BOM. Source the exact TMR2617S-AAC-0.500-500 from LCSC if it returns to stock, or verify the SOT-23-3 package, 0.500 mV/V/Gs sensitivity and 500 mV/V offset before using [Calero's programmed-to-order TMR2617S option](https://tmr-sensors.com/products/tmr2617). Confirm lead time and total cost before placing a board order. Pins 1 and 2 have 1.10 × 0.60 mm lands and 0.20 mm nominal toe. Pin 3 has a 1.45 × 0.60 mm land and 0.55 mm nominal toe. The toe is calculated from PCB dimensions and the MDT p. 6 lead span. Use a fine tip beside the center hole.
+[MDT TMR2617S-AAC-0.500-500 / C55130211](https://jlcpcb.com/partdetail/58850683-TMR2617S_AAC_0_500500/C55130211) was the original D6 choice. It showed zero stock at JLCPCB and LCSC on 2026-11-27, and JLCPCB denied the owner's preorder. Keep it as a documented alternate if sourcing recovers. It needs its own assembly and calibration review before use; do not substitute it in this Hall build. See [D6 and D20](../design-decisions.md#hall-substitution) for the package and transfer-function evidence.
 
 ### Decorative silkscreen
 
@@ -180,21 +184,21 @@ Wait for the owner's approval before buying anything. The proposed comparison is
 1. Upload `fab/tmr-coupon-revA-gerbers.zip` for each thickness. Confirm the detected 92 × 50 mm outline and two layers (**drawing**).
 2. Set the chosen thickness. [JLCPCB Economic PCB Assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) list both thicknesses for a single board of this size. Choose green solder mask and explicitly select lead-free HASL if available for both thicknesses (Proposed); use the same finish and mask for the comparison. Choose “Order Number (Specify Position)” if using the bottom-side placeholder.
 3. Turn on Economic PCB Assembly and select **Bottom Side** for the assembled batch or batches. Two or five boards per assembled batch fit the published two-layer green/HASL options.
-4. Upload `fab/tmr-coupon-revA-bom-jlc.csv` and `fab/tmr-coupon-revA-cpl-jlc.csv`. Check the fitted lines match the exported BOM: 16 BOM lines.
+4. Upload `fab/tmr-coupon-revA-bom-jlc.csv` and `fab/tmr-coupon-revA-cpl-jlc.csv`. Check the fitted lines match the export: 15 BOM lines, 40 placements. U1–U6 must be C266128. C11–C16 must be absent, while C17/C18 must be fitted.
 5. For a complete assembly, stop unless the sensors are available in the JLCPCB parts library for your order. See [Sensor stock](#sensor-stock).
-6. Inspect the placement preview before paying. Check mux pin 1 at the triangles, sensors and MOSFETs on the right pads, the warning LED polarity, and the J1 opening and S1 lever toward the edge. Confirm S1's two pegs centre over the two Ø0.90 mm holes and the sensor bodies centre 4.40 mm south of their switch centres (**drawing**). The offline CPL gate is not a substitute for this preview.
+6. Inspect the placement preview before paying. Check mux pin 1 at the triangles, each sensor's pin 1 on the PCB VCC pad, MOSFET pads, the warning LED polarity, and the J1 opening and S1 lever toward the edge. Confirm S1's two pegs centre over the two Ø0.90 mm holes and each sensor body centre is 4.40 mm south of its switch centre (**drawing**). The offline gate uses the exact C266128 library model and emits 90° for each sensor, but the assembler preview and production file must still agree with the numbered board pads.
 7. Account for the edge conflict. S1's body is 0.50 mm inside the nominal routed edge, but its lever overhangs by 1.00 mm; J1 mates toward the same edge. The [Economic FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2) asks for more than 0.30 mm clearance for traces and components and quotes about 0.20 mm routing tolerance; the [assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service) call for at least 2.5 mm for component bodies. A copper-rule pass does not clear the assembly envelope. Plan for one of three outcomes: an engineering query/hold for Economic assembly, Standard assembly with removable rails and actuator clearance, or deselect S1 in the assembly order and hand-fit it after depaneling.
 8. Review the tooling and final production file. The [after-sales FAQ](https://jlcpcb.com/help/article/common-pcba-after-sales-issues-and-faq) says Economic assembly typically adds two or three Ø1.152 mm NPTH tooling holes near the corners. Use blank corner locations where possible; corner copper is ground only, not a licence to cut a stitch, interfere with an M2 hole, or cut live copper elsewhere. Confirm the tooling holes, rails, fitted part list and placement/polarity in the live production file under Order History before release. Do not assume it matches the preview.
 
 ### Before you pay
 
-- **Sensor supply:** Verify enough of C55130211 for the order and assembly allowance, or choose the documented hand-solder route. Do not rely on a stock snapshot.
+- **Sensor supply:** Verify the exact DRV5055A3QDBZR, C266128, enough stock for six per board plus allowance, and the all-in Extended fee. Check whether lot/date-code data are available; budget for the older current limit until T5. If unavailable, use the exact same MPN for the documented hand-solder route.
 - **Thickness:** Choose the D12 plan for the 1.2 mm and 1.6 mm comparison, with matching parts, mask and finish.
 - **Edge assembly:** Accept the S1 overhang risk and choose an assembly fallback. Check the new tooling holes and how any rails clear the actuator and J1.
 - **Battery:** Accept that reverse pack + USB + S1 on remains unprotected. Use the first-connection procedure each time and accept the Proposed D18 LED limitation separately.
 - **Test firmware:** Plan the bare-metal T3/T6 timing test; it is not implemented, and the ZMK sketch does not replace it.
-- **Clone checks:** Verify B+, VCC and P0.13 on the actual controller before soldering.
-- **Placement:** Complete step 6, including both S1 pegs and all six sensor centres; confirm the final production file when available.
+- **Clone checks:** Verify B+, VCC and P0.13 on the actual controller before soldering. If possible load-test VCC first at the two-rail legacy allowance of about 61 mA plus mux load. It must stay at or above 3.16 V on USB and the intended battery range; otherwise change the power path or module before relying on the Hall build.
+- **Placement:** Complete step 6, including both S1 pegs and pin 1 and body centring for all six DBZ parts. Confirm the final production file and that C11–C16 are unfitted.
 - **Ground reference:** Accept 47.2% under MUXA and 65.9% under MUXB as coupon limits, not full-board targets.
 - **Extended fees:** Check the live quote for all four Extended lines (sensors, S1, muxes and J1). No fee amount has been verified.
 
@@ -214,7 +218,7 @@ Wait for the owner's approval before buying anything. The proposed comparison is
 4. Press the switches in from the top with the LED windows toward the LED marks. With no plate, the locating posts can let a switch lift or tilt. Keep each housing flat against the board, press straight down, and check that it returns to its seat. If needed, hold the housing down from its sides or tack it with removable tape away from the seating surface. Use the same method for both thicknesses.
 5. Fit standoffs.
 6. Plug in USB. Measure 3.3 V between GND and 3V3 on J3, and about 3.3 V on VSA and VSB.
-7. Measure across each shunt from its switch side to its sensor side. Expect up to about 11 mV steady state with the rails on. See the shunt calculation above. On J3, measure SWA (3) minus VSA (4), or SWB (5) minus VSB (6).
+7. Measure across each shunt from its switch side to its sensor side. The Rev. C nominal drop is about 29 mV typical and about 57 mV at its specified current maximum; see T5 for the older limit. On J3, measure SWA (3) minus VSA (4), or SWB (5) minus VSB (6). Verify VSA/VSB before reading keys.
 
 ### Optional battery
 
@@ -247,16 +251,16 @@ The proposed ZMK build in calibration mode can capture raw counts for T1, T2, T4
 
 | # | Test | Method | Pass or decision |
 | --- | --- | --- | --- |
-| T1 | Field, direction and board thickness | Measure finished board thickness with a caliper at an accessible bare edge. On each thickness, hold the switch housing flat and read every key at rest and bottomed, with the rail on. Check direction through the stroke. Let `q = Vout / Vsensor` from the same-rail monitor. Estimate field magnitude in gauss as `abs(q − 0.500) / 0.000500` using the nominal sensor calibration. Record the actual direction separately. | Readings change consistently through travel and keep margin from both output limits (approximately 5% and 95% of Vsensor, **drawing**). Compare worst endpoint and smallest travel swing by thickness. Use measured margin to judge whether 0.75 is viable and set `switch-pressed-is-higher` from measured direction. |
-| T2 | Noise | Log 1,000 settled samples per key at rest. Compare 100 nF and 10 nF rails, and each 100 pF output-capacitor key with neighbours. Report peak-to-peak and RMS counts, with and without averaging. | Choose the smallest averaging window and capacitor option that keep the observed peak-to-peak noise below half the smallest intended trigger step in counts. Measure scan time with that window. If the trigger step is still unknown, report the minimum defensible step and leave this pass open. |
-| T3 | Mux settling | On each mux alternate directly between a bottomed key and an unpressed key at clearly different readings. Separately alternate between a key and a grounded input. Test both directions and the keys with and without the 100 pF output capacitor. Busy-wait after the last address GPIO changes, then trigger the ADC. Sweep from 20 µs down to 1 µs, with a longer reference delay that gives stable readings. Keep ADC acquisition and key positions fixed. | The shortest delay whose repeated mean is within 2 ADC counts of each settled destination in both directions and that adds no repeatable dependence on the previous channel is usable, provided the resulting scan with T2's averaging fits the scan budget. Report noise and uncertainty; if they hide a 2-count shift, the result is inconclusive. |
+| T1 | Field, direction and board thickness | Measure finished thickness at a bare edge. With switch housings flat and the rail on, record each key at rest, through travel and bottomed. Estimate signed field in mT as `(q − 0.500) / (0.015 / 3.3)` where `q = Vout / Vsensor` from the same-rail MON reading. Multiply by ten for gauss. See [Hall swing and calibration](../analog-readout.md#hall-swing-and-calibration). | Readings change consistently through travel and keep margin from 0.2 V and Vsensor − 0.2 V ([TI §5.6](https://www.ti.com/lit/ds/symlink/drv5055.pdf), **drawing**) and from ADC full scale. Compare the worst endpoint and smallest travel swing by thickness. Set `switch-pressed-is-higher` only after confirming a common direction in each group. |
+| T2 | Noise | Log 1,000 settled samples per key at rest on the shipped baseline, 100 nF bypass and no direct output capacitors. Report peak-to-peak and RMS counts, with and without MON correction and averaging. | Choose the smallest averaging window that keeps observed peak-to-peak noise below half the smallest intended trigger step in counts. Measure scan time with that window. If the trigger step is still unknown, report the minimum defensible step and leave this pass open. |
+| T3 | Mux settling | On each mux alternate between a bottomed and unpressed key at different readings, and separately between a key and ground and between a key and MON. Test both directions. Busy-wait after the last address GPIO changes, then trigger the ADC. Sweep from 20 µs down to 1 µs, with a longer reference delay that gives stable readings. Keep ADC acquisition and key positions fixed. | The shortest delay whose repeated mean is within 2 ADC counts of each settled destination in both directions and that adds no repeatable dependence on the previous channel is usable, provided the resulting scan with T2's averaging fits the scan budget. Report noise and uncertainty; if they hide a 2-count shift, the result is inconclusive. |
 | T4 | Neighbour crosstalk | Press one key fully while logging each nearest neighbour with its housing held flat. Repeat using a long settle delay to minimise mux history. Compare with T2's idle data. | Repeatable neighbour shifts stay below half the smallest intended trigger step, with noise accounted for. Otherwise estimate the required compensation or revise spacing, retention or layout. |
-| T5 | Rail current | With the rails on and settled, measure across both shunts. Multiply millivolts by 100 µA/mV. Subtract the measured rail voltage / 20 kΩ to estimate the current of the three sensors alone. | Results are consistent with up to about 11 mV across each shunt at 3.3 V and up to 900 µA for three sensors, allowing for meter, resistor and supply tolerances. |
-| T6 | Pulsed rail and sensor readiness | On each rail, hold one key at rest, then repeat bottomed. Record the long-on baseline. Start each trial from a repeatable off interval and verify the rail discharges as intended. With sampling stopped and S0–S3 low, switch on the rail, select the test key, and trigger its first ADC acquisition at a known time from the rail-enable edge. Try 20 µs steps to 200 µs, then extend or refine the sweep as needed. Repeat each delay from power-off. Scope the rail at J3 if available and repeat with MON as a separate trace. | Use the earliest delay at which the repeated mean key reading and its noise meet the settled T3 and T2 limits at that and all later tested delays. Document supply and bypass values. Pulse only if the measured current savings are useful and wake time plus the measured scan fits the intended interval. |
+| T5 | Rail current and voltage | Measure the loaded module output, both sensor rails and the drop across both shunts, at rest and bottomed. Convert drop using 0.213 mA/mV and subtract the measured local rail / 20 kΩ. Repeat on the intended USB and battery supplies. | At 3.3 V expect roughly 6 mA typical and up to 12 mA per bank by Rev. C at zero field. A higher result warrants lot/current investigation; the older 30 mA bank figure is the design allowance, not a target. Each sensor must stay in 3.0–3.63 V whenever sampled. Account for resistor and meter uncertainty and report any droop or current outside the allowance. |
+| T6 | Pulsed rail and sensor readiness | On each rail, hold one key at rest, then repeat bottomed. Record a long-on baseline; start each trial from a repeatable off interval and check discharge. With sampling stopped and S0–S3 low, switch on the rail, select the key and trigger its first acquisition at a known delay from enable. Sweep 100–600 µs in 50 µs steps, then extend or refine. Scope the local VCC crossing 3.0 V and compare MON separately. | Find the earliest delay whose samples meet T2/T3 limits at that and all later tested delays, then allow measured margin over conditions. Require valid sensor voltage throughout the sampling window. Record lot, supply, bypass, off interval, inrush and repeatability; pulse for battery only after the measured wake, scan and duty cycle fit the chosen targets. |
 | T7 | Supply sensitivity | Keep a key fixed and compare stable USB-only and verified battery-only operation. Compare raw key readings, raw MON readings and the corrected key-to-rail ratio. If using a meter, park the mux on the key and measure its output and Vsensor against GND. | The corrected position stays within the T2 step budget across the tested supplies. Report how much the correction helps and the actual voltages tested. |
 | T8 | Battery path | Follow the first-connection procedure. With correctly wired pack and USB unplugged, check that S1 enables pack operation and OFF stops it. Confirm USB-only operation with the pack disconnected. Then check for charging with the correctly wired, partly discharged pack and S1 on. Verify charge indication or measured charge current without shorting the pack; leave boost open. | Each power mode works as expected; observed charge current is within both the module/switch rating and the pack's charge limit. The warning LED is dark with the correctly wired pack. Never test a reversed pack with USB attached. |
 
-For T6, the rail and sensor have separate settling times. Using the nominal three sensor bypass capacitors and the roughly 10 Ω shunt-plus-FET path, the simple rail RC estimate is about 3 µs with 100 nF per sensor and 0.3 µs with 10 nF per sensor. The MON divider's 5 kΩ effective output resistance and 100 pF capacitor add about 0.5 µs. These are estimates; the FET's gate transition, loading and the ADC acquisition affect the measured result. The sensor datasheet gives 100 µs maximum power-on time (MDT p. 4, **drawing**). MON can show that the rail voltage has recovered; it cannot show that a key reading has settled. Use a scope for the rail edge itself.
+For T6, three 100 nF bypass caps and the shunt plus FET give a simple rail RC estimate of about 1.5 µs, and 5 kΩ into 100 pF gives MON about 0.5 µs (**allowances**). Neither measures the actual rail edge or sensor settling. [TI Rev. C §6.3.7](https://www.ti.com/lit/ds/symlink/drv5055.pdf) defines startup from local VCC crossing 3.0 V to OUT within 5% of the quiescent output at zero field with no load, but §5.5 no longer lists a time. [TI Rev. B §6.5](https://www.mouser.com/datasheet/2/405/1/drv5055-2402798.pdf) listed 175 µs typical and 330 µs maximum under those unloaded conditions (**historical drawing**). Begin with at least 400 µs from enable as a bench **allowance**, with a long-on reference. This does not guarantee final ADC accuracy at a nonzero field or qualify current production. Use measured T6 readiness plus margin before enabling pulsed sampling, and compare against the [28-key budget](../design-decisions.md#power).
 
 Before switching a sensor rail or the module's 3.3 V supply off, stop ADC sampling and drive S0–S3 low. Keep sampling stopped while the relevant supply is off. Re-enable power before selecting a key and resume readings after the measured wake delay. Leave the mux on its 3.3 V supply when pulsing a sensor rail. If the overall 3.3 V supply is off, keep other signals that reach the mux low or otherwise inactive as well. This avoids feeding unpowered circuitry through a signal pin. See [Circuit rules](../analog-readout.md#circuit-rules-for-the-schematic).
 
@@ -327,10 +331,10 @@ CAM_PYTHON=/path/to/venv/bin/python FREEROUTING_JAR=/path/to/freerouting-2.5.0.j
 
 | Step | Tool | Gate |
 | --- | --- | --- |
-| Schematic | `check_schematic.py`, KiCad ERC | ERC reports 0 violations; 179 connected pins and 34 nets match the manifest, and 81 manufacturer pin entries match the datasheet fixture. A separate rev A fixture checks 188 pin assignments, including deliberate no-connects, and 34 passive values against both the manifest and exported schematic. This cannot verify the actual clone or circuit behaviour. |
+| Schematic | `check_schematic.py`, KiCad ERC | ERC reports 0 violations; 179 connected pins and 34 nets match the manifest, and 81 manufacturer pin entries match the datasheet fixture. A separate rev A fixture checks 188 pin assignments, 34 passive values and 10 fit flags against both the manifest and exported schematic. This cannot verify the actual clone or circuit behaviour. |
 | Board | KiCad DRC, `check_mechanical.py` | 0 violations, 0 unconnected and 0 parity errors. Separately checks courtyard coverage/overlap, centre-hole clearance and battery trace width. These do not check physical switch fit or fabrication tolerances. |
 | Analog and thermal | `check_analog.py`, KiCad DRC | Measures coupling, reference coverage, ground ties and a filled-zone neck-width screen. DRC checks for two resolved thermal spokes, with the single solid A1.3 through-hole exception. The analog report lists copper area within 1 mm of each pad for two-pad SMD parts; D1 measures 1.92 vs 0.13 mm². This is not a reflow model. |
-| Assembly | `export_fab.py`, `check_cpl.py` | 16 JLC BOM lines, 42 placements. Maximum datum and peg errors are each under 0.001 mm (0.025 mm each allowed). Worst raw pad mismatch 0.2125 mm, worst residual 0.0750 mm after subtracting sourced per-pad land-pattern deltas (0.100 mm allowed). Still confirm the placement preview and production file. |
+| Assembly | `export_fab.py`, `check_cpl.py` | 15 JLC BOM lines, 40 placements. Maximum datum and peg errors are each under 0.001 mm (0.025 mm each allowed). Worst raw pad mismatch 0.2125 mm, worst residual 0.0750 mm after subtracting sourced per-pad land-pattern deltas (0.100 mm allowed). Still confirm the placement preview and production file. |
 | Decoration and legend | `check_silk.py`, `check_gerber_silk.py` | Measures decoration clearance and reads all plotted strokes, board edge, switch seats and via ink. Text height is checked against KiCad graphic geometry; Gerber text is plotted as strokes and has no text-height metadata. |
 | CAM read-back | `check_cam.py` | Reads copper/mask/paste, drills and the closed, rounded Edge.Cuts Gerber; measures copper-to-edge by feature type. Enforces a 3.85 mm fiducial centre-to-routed-edge minimum (**allowance**: [JLCPCB guidance](https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order) plus the 0.50 mm copper-pad radius). CAM read-back measures all three at 4.00 mm. Cannot validate the physical board. |
 

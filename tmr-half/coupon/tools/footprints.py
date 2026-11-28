@@ -3,7 +3,7 @@
 
 Own drawings (dimensions and sources are in ../README.md):
   SW_Gateron_LP_Magnetic_KS-33D  holes from the Gateron KS-33D drawing
-  SOT-23-3_TMR2617S              SOT-23-3 for the MDT TMR2617S outline, short toe only on the row beside the switch hole
+  SOT-23-3_DBZ_Coupon           TI DBZ, with a short toe on the row beside the switch hole
   SW_SPDT_CK_PCM12SMTR           C&K PCM12SMTR slide switch, from the C&K PCM series drawing
   Fiducial_1mm_Mask2mm           1 mm copper dot in a 2 mm solder-mask opening
   ProMicro_nRF52840_THT          2 x 12 header, 2.54 mm pitch, 15.24 mm row spacing
@@ -88,19 +88,17 @@ def switch():
 
 
 def sensor():
-    # MDT TMR2617S-AAC datasheet figure 7 (drawing): body 2.95 x 1.65, lead span 2.80 +/-0.20,
-    # pins 1 and 2 on 1.90 centres, lead width 0.30-0.49. KiCad SOT-23 convention: pins 1 and 2 at -X,
-    # pin 3 at +X. The lead tips are 1.40 mm from the body centre (1.30 to 1.50 over the span tolerance).
-    #   Pins 1 and 2 face the Gateron centre hole. Their pads end 1.60 mm from the body centre, which is
-    #   2.80 mm from the switch centre, so the toe is 0.20 mm nominal (0.10 to 0.30). They cannot grow
-    #   toward the hole without going under 0.30 mm of copper-to-hole clearance.
-    #   Pin 3 faces away from the hole. Its pad runs out to 1.95 mm: toe 0.55 mm nominal (0.45 to 0.65).
-    # All three pads start 0.50 mm from the body centre, so the heel side is unchanged. The footprint
-    # origin is the body centre, which is what the placement file reports for this part.
-    s = header("SOT-23-3_TMR2617S", "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole",
+    # TI DBZ0003A (4214838/F): nominal body 2.92 x 1.30; 2.10-2.64 lead span;
+    # 1.90 pitch on the pin 1/2 row; 0.30-0.50 lead width. The TI example has
+    # 1.30 x 0.60 lands on 2.10 row centres, reaching 0.40-1.70 from body centre.
+    # Preserve the routed copper: each inner edge stays 0.50 from centre. The
+    # outer edges at 1.60 (pins 1/2) and 1.95 (pin 3) give 0.28/0.63 toe at
+    # maximum centred lead span. Extending the 1/2 row to 1.70 would reduce the
+    # existing hole clearance. The placement datum stays at the body centre.
+    s = header("SOT-23-3_DBZ_Coupon", "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole",
                "smd", (0, -2.4), (0, 2.4))
     s += line((-0.7, -1.6), (0.7, -1.6), "F.SilkS") + line((-0.7, 1.6), (0.7, 1.6), "F.SilkS")
-    s += rect(-0.825, -1.475, 0.825, 1.475, "F.Fab") + circle(0.15, "F.Fab", 0.1, (-0.45, -0.95))
+    s += rect(-0.65, -1.46, 0.65, 1.46, "F.Fab") + circle(0.15, "F.Fab", 0.1, (-0.40, -0.95))
     s += rect(-1.77, -1.75, 2.2, 1.75, "F.CrtYd", 0.05) + text("${REFERENCE}", 0, 0, "F.Fab", 0.5, 90)
     s += smd(1, -1.05, -0.95, 1.1, 0.6) + smd(2, -1.05, 0.95, 1.1, 0.6) + smd(3, 1.225, 0, 1.45, 0.6)
     return s + END
@@ -196,7 +194,7 @@ def make():
         old.unlink()
     for name, family in COPIES.items():
         (OUT / f"{name}.kicad_mod").write_text((STOCK / f"{family}.pretty" / f"{name}.kicad_mod").read_text())
-    own = {"SW_Gateron_LP_Magnetic_KS-33D": switch(), "SOT-23-3_TMR2617S": sensor(),
+    own = {"SW_Gateron_LP_Magnetic_KS-33D": switch(), "SOT-23-3_DBZ_Coupon": sensor(),
            "SW_SPDT_CK_PCM12SMTR": slide_switch(), "Fiducial_1mm_Mask2mm": fiducial(), "LED_KENTO_KT-0603R": reverse_led(),
            "ProMicro_nRF52840_THT": controller(), "MountingHole_M2_NPTH": mount(), **dict(pins(n) for n in (2, 10))}
     for name, body in own.items():

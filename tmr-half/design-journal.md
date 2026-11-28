@@ -19,10 +19,11 @@ State as of 2026-11-27: the coupon has been through three independent review pas
 | Controller | nice!nano v2 clone, nRF52840 (D3) | Decided | Already owned |
 | Switch | Gateron Low Profile Magnetic Jade Pro, KS-33D (D4) | Decided | MX-style stem, low profile, same switch as Partial-Gauss |
 | Sensor placement | 4.40 mm south of the switch centre, bottom side (D5) | Decided | Partial-Gauss footprint; lies inside Gateron's sensor zone |
-| Sensor | MDT TMR2617S-AAC-0.500-500, SOT-23-3 (D6) | Decided | Factory calibrated, so no programming order; about 20× less current than Hall |
+| Original sensor | MDT TMR2617S-AAC-0.500-500, SOT-23-3 (D6) | Decided | Original low-current choice; formal supersession pending owner approval |
+| Coupon sensor substitution | TI DRV5055A3QDBZR, DBZ SOT-23 (D20) | Proposed | JLCPCB denied the MDT preorder; C266128 preserves the routed pinout and placement |
 | Readout | Two CD74HC4067SM96 16:1 muxes, shared select lines, one ADC pin each (D7) | Proposed | Only three analog pins are free; the ADC draws no steady current so a cheap mux is enough |
 | Firmware | ZMK on the coupon, then Rust (embassy) with WebUSB settings (D8) | Decided | ZMK gets the coupon scanning without new code; Rust fixes reflash-to-change-threshold |
-| Sensor power | Switched rail, firmware decides whether to pulse (D9) | Proposed | Cheap, keeps the battery option open |
+| Sensor power | Switched rail; validate pulsing for battery (D9) | Proposed | The Hall build's always-on draw is much higher than the original TMR estimate |
 | Test coupon | 2 × 3 keys before the full board (D10) | Proposed | Field strength, settling, noise and pulsing are all unmeasured |
 | Test firmware | Small bare-metal program for timing tests (D11) | Proposed | ZMK cannot do microsecond delays or drive the rail pins |
 | Thickness | Compare 1.2 mm and 1.6 mm coupons (D12) | Proposed | Gateron's drawing uses 1.2 mm; Partial-Gauss used 1.6 mm |
@@ -50,7 +51,7 @@ State as of 2026-11-27: the coupon has been through three independent review pas
 
 Carry over to the 28-key board:
 
-- Choose thickness from the coupon's T1 result, then confirm the sensor variant (0.500 or 0.75).
+- Choose thickness from T1, then confirm whether the Hall swing and headroom are suitable for the full board.
 - Order sensors into the JLCPCB parts library before anything else; 28 keys plus spares.
 - Design the plate with the board. Use brass or nylon M2 hardware near the magnets and keep steel connector shells away from the outer keys.
 
@@ -72,9 +73,9 @@ Carry over:
 
 ## Sensor power
 
-**Pulsing can cost more than leaving the sensors on.** Each sensor draws up to 300 µA, so 28 draw up to 8.4 mA. Every pulse also refills each 100 nF bypass capacitor. At 1 kHz the estimate is 11.7 mA pulsed against 8.4 mA always on; pulsing only wins at low rates (0.23 mA at 20 Hz) or with smaller capacitors. The coupon has one rail with 100 nF and one with 10 nF to measure the noise cost.
+The original TMR budget was up to 8.4 mA for 28 sensors. The Hall coupon now uses 100 nF per sensor on both rails, and the equivalent 28-key Hall build would draw about 56 mA typical always-on from its sensor rail ([TI Rev. C §5.5](https://www.ti.com/lit/ds/symlink/drv5055.pdf), **drawing** and multiplication). Battery operation needs measured pulsing and a sensible idle rate. See [Power](design-decisions.md#power) for the recharge and scan-time allowances.
 
-**The rail monitor cannot show sensor readiness.** The monitor and the rail settle within a few microseconds, while the sensor needs up to 100 µs after power-on. T6 now reads a key address at stepped delays after switch-on.
+**The rail monitor cannot show sensor readiness.** [TI Rev. B §6.5](https://www.mouser.com/datasheet/2/405/1/drv5055-2402798.pdf) gave 175 µs typical / 330 µs max at zero field and with no output load. [Rev. C §6.3.7](https://www.ti.com/lit/ds/symlink/drv5055.pdf) still defines the measurement, but its electrical table no longer gives a number. T6 reads a real key after each power cycle; use 400 µs initially as a bench **allowance** and scope the actual rail.
 
 **Back-powering.** If the address lines stay high while a rail or the 3.3 V supply is off, the muxes are fed through their input clamps. The firmware rule is to stop sampling and drive S0 to S3 low before switching anything off.
 
@@ -168,6 +169,14 @@ The build is deterministic: fixed UUIDs, no timestamps in the Gerbers, and flat 
 
 What made it useful: the reviewer was told where the designer felt least sure, was asked to treat passing gates as claims, and had to list what it did not check.
 
+## Hall substitution on rev A
+
+JLCPCB denied the owner's preorder for TMR2617S-AAC-0.500-500. The owner selected [DRV5055A3QDBZR / C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) to move the coupon forward. D20 records this as Proposed and leaves D6 Decided until the owner changes it. The A3 is bipolar and the 1.2 mm Gateron upper field allowance still fits its specified 25 °C range. T1 must verify actual headroom and travel; the full-board decision waits on those results and the power budget.
+
+The original copper lands fit TI DBZ and preserve the clearance at the centre hole. The PCB footprint was renamed and its fab outline updated; the placement and routed copper stayed put. C266128 uses the same [JLCEDA/EasyEDA Official Library model](https://easyeda.com/api/products/C266128/components?version=6.4.19.5) as C15127 ([JLCEDA](https://lceda.cn/), [EasyEDA](https://easyeda.com)), so the same +180° library offset produces 90° in the bottom-side CPL for U1–U6. Check pin 1 and body centring in the preview and final production file.
+
+Both rails use 100 nF per key. The six direct OUT capacitors stay unfitted because TI warns of instability; both 100 pF MON capacitors stay fitted. The shunts dropped from 10 Ω to 4.7 Ω so the rails still have voltage headroom if a lot draws as much as the archived 10 mA per-sensor limit. T5 now measures the actual current and loaded voltage on USB and battery. See [D20](design-decisions.md#hall-substitution) and the [coupon test plan](coupon/README.md#test-plan) for the fit, calibration and bring-up gates.
+
 ## Checklist for the 28-key board
 
 1. Run the coupon tests first. T1 fixes thickness and sensor variant, T2 noise and averaging, T3 settling delay, T6 the pulsing policy, T7 the normalisation method.
@@ -177,7 +186,7 @@ What made it useful: the reviewer was told where the designer felt least sure, w
 5. Keep the reverse-polarity FET, the indicator LED and a switch rated above the charge current. Add S0–S3 pull-downs (D19) and drive unused analog pins low.
 6. Put rail control on P0 pins, keep a rail monitor and a grounded channel on each mux, and keep the firmware rule for powering down.
 7. Design the plate and case with the board, and keep steel away from the magnets.
-8. Order sensors into the parts library before the boards.
+8. Verify the qualified sensor part number, lot, stock and assembly allowance before releasing a board order.
 9. Have the finished design reviewed by someone who did not draw it, before ordering.
 
 ## Still unmeasured

@@ -6,13 +6,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from design import circuit
 
-want, declared, manifest_values = {}, set(), {}
+want, declared, manifest_values, manifest_dnp = {}, set(), {}, {}
 pin_errors = []
 checked = 0
 reference = json.loads(Path(__file__).with_name("datasheet-pins.json").read_text())
 seen = set()
 for c in circuit()["components"]:
     manifest_values[c["ref"]] = c["value"]
+    manifest_dnp[c["ref"]] = c["dnp"]
     if c["mpn"] in reference:
         seen.add(c["mpn"])
         expected = dict(entry.split(":") for entry in reference[c["mpn"]]["pins"].split())
@@ -26,7 +27,9 @@ for c in circuit()["components"]:
             want[(c["ref"], pad)] = pin["net"]
 got = {}
 root = ET.parse(sys.argv[1]).getroot()
-schematic_values = {c.get("ref"): c.findtext("value") for c in root.findall("./components/comp")}
+components = root.findall("./components/comp")
+schematic_values = {c.get("ref"): c.findtext("value") for c in components}
+schematic_dnp = {c.get("ref"): c.find("property[@name='dnp']") is not None for c in components}
 for net in root.iter("net"):
     name = net.get("name").lstrip("/")
     for node in net.iter("node"):
@@ -49,6 +52,12 @@ for ref, expected in intent["values"].items():
     if manifest != expected or schematic != expected:
         value_errors.append(ref)
         print(f"CRITICAL VALUE {ref}: expected {expected!r}, manifest {manifest!r}, schematic {schematic!r}")
+dnp_errors = []
+for ref, expected in intent["dnp"].items():
+    manifest, schematic = manifest_dnp.get(ref), schematic_dnp.get(ref)
+    if manifest != expected or schematic != expected:
+        dnp_errors.append(ref)
+        print(f"CRITICAL DNP {ref}: expected {expected!r}, manifest {manifest!r}, schematic {schematic!r}")
 for k in bad:
     print("MISMATCH", k, "manifest", want.get(k), "schematic", got.get(k))
 for part, expected, actual in pin_errors:
@@ -60,4 +69,5 @@ print(f"schematic netlist: {len(got)} connected pins, {len(set(got.values()))} n
 print(f"critical connections: {sum(map(len, critical.values()))} independent pin assertions, "
       f"{len(critical_errors)} mismatches")
 print(f"critical values: {len(intent['values'])} independent passive assertions, {len(value_errors)} mismatches")
-sys.exit(1 if bad or pin_errors or unused or critical_errors or value_errors else 0)
+print(f"critical DNP: {len(intent['dnp'])} independent fit assertions, {len(dnp_errors)} mismatches")
+sys.exit(1 if bad or pin_errors or unused or critical_errors or value_errors or dnp_errors else 0)

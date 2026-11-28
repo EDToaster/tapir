@@ -183,7 +183,7 @@ class Sheet:
         libs = '\n'.join(s.render(False) for s in self.libs.values())
         sch = (f'(kicad_sch (version 20260306) (generator "tmr_half_schematic") (uuid {self.root}) (paper "A3")\n'
                f'(title_block (title {q(self.manifest["title"])}) (rev {q(REV)}) (company "Tapir / tmr-half")'
-               ' (comment 1 "Six-key analog readout test board for TMR2617S sensors")'
+               ' (comment 1 "Six-key analog readout test board for DRV5055A3 Hall sensors")'
                ' (comment 2 "Engineering prototype. Not ordered until the owner approves."))\n'
                f'(lib_symbols\n{embeds})\n' + '\n'.join(self.objects)
                + '\n(sheet_instances (path "/" (page "1")))\n(embedded_fonts no))\n')
@@ -209,11 +209,11 @@ def draw(sh):
 
     sh.divider(104, 9, 104, 78)
     H(108, 13, "02    SENSOR CELLS  (one per key)")
-    T(108, 18, "TMR2617S: pin 1 supply, pin 2 analog output, pin 3 ground. Output falls as the magnet approaches (to be measured).")
-    T(108, 21, "Rail A keys carry the datasheet 100 nF bypass, rail B keys 10 nF. The 100 pF output capacitor is fitted on K2 and K5 only.")
+    T(108, 18, "DRV5055A3: pin 1 supply, pin 2 analog output, pin 3 ground. Record the output direction as the magnet approaches.")
+    T(108, 21, "Both rails use 100 nF bypass per sensor. Leave C11-C16 unpopulated: a direct shunt capacitor can destabilize OUT.")
     for k in KEYS:
         i = k["n"]; x, y = 140 + 66 * k["col"], 33 + 26 * k["row"]
-        sh.place(p[f"U{i}"], box(p[f"U{i}"], [1, 3], [2, None], hw=7, name="TMR2617S"), x, y)
+        sh.place(p[f"U{i}"], box(p[f"U{i}"], [1, 3], [2, None], hw=7, name="DRV5055A3"), x, y)
         sh.text(x - 22, y - 5, f"K{i}", 1.6, True)
         sh.place(p[f"C{i}"], passive(p[f"C{i}"]), x, y + 8)
         sh.place(p[f"C{10 + i}"], passive(p[f"C{10 + i}"]), x, y + 13)
@@ -232,7 +232,7 @@ def draw(sh):
     sh.divider(204, 79, 204, 152)
     H(208, 84, "04    SENSOR RAIL SWITCHES")
     T(208, 89, "P-channel MOSFET per rail. Gate pulled low = rail on, so the sensors are powered")
-    T(208, 92, "until firmware drives PWR_x_N high. The 10 ohm resistor lets a meter read rail current.")
+    T(208, 92, "until firmware drives PWR_x_N high. Measure across the 4.7 ohm shunt for rail current.")
     for i, (rail, y) in enumerate((("A", 104), ("B", 130)), 1):
         sh.text(208, y - 6, f"RAIL {rail}", 1.5, True)
         sh.place(p[f"Q{i}"], box(p[f"Q{i}"], [1, None], [2, 3], hw=6, name="AO3401A"), 226, y)

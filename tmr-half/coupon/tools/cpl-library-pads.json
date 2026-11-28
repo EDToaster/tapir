@@ -1,5 +1,5 @@
 {
-  "source": "https://easyeda.com/api/products/{LCSC}/components?version=6.4.19.5",
+  "source": "JLCEDA/EasyEDA Official Library (https://lceda.cn/, https://easyeda.com): https://easyeda.com/api/products/{LCSC}/components?version=6.4.19.5",
   "fetched_utc": "2026-11-28 (2026-11-27 America/Cambridge_Bay)",
   "coordinates": "mm, relative to library origin, Y positive up; pad number, x, y",
   "origins_10mil": {
@@ -7,8 +7,8 @@
     "C15849": [4000,3000], "C21189": [4000,3000], "C21190": [4000,3000],
     "C221841": [4000,2998.4255], "C22775": [4000,3000], "C22859": [4000,3000],
     "C2286": [4000.8828,3003.1398], "C25803": [4000,3000], "C25804": [4000,3000],
-    "C295747": [4000,3011.122], "C55130211": [4000.0005,3000],
-    "C57112": [4000,3000], "C98457": [4000,3000]
+    "C23164": [4000,3000], "C266128": [395.2755,303.29],
+    "C295747": [4000,3011.122], "C98457": [4000,3000]
   },
   "locating_holes_10mil": {"C221841": [[3994.095,3000],[4005.906,3000]]},
   "board_datum": {"C221841": "midpoint of locator holes; all other coupon footprints use the library package origin"},
@@ -17,9 +17,9 @@
       "source": "KiCad 10.0.8 Package_TO_SOT_SMD:SOT-23 nominal row x=+/-0.9375 mm in assembler view, compared with EasyEDA C15127 x=+/-1.15 mm. Origins are package-centred; this is a land-spacing allowance, not a translation.",
       "pads": {"1": [-0.2125,0], "2": [-0.2125,0], "3": [0.2125,0]}
     },
-    "C55130211": {
-      "source": "MDT TMR2617S package p. 6 https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf and coupon toe limits in footprints.py:sensor. Assembler-view row x=1.05 and extended land 3 x=-1.225, versus EasyEDA C55130211 x=1.235 and -1.235.",
-      "pads": {"1": [-0.185,0], "2": [-0.185,0], "3": [0.010,0]}
+    "C266128": {
+      "source": "TI DBZ0003A https://www.ti.com/lit/ds/symlink/drv5055.pdf and coupon toe limits in footprints.py:sensor. Assembler-view row x=1.05 and extended land 3 x=-1.225, versus the EasyEDA model x=+/-1.15 (same model UUID as C15127).",
+      "pads": {"1": [-0.100,0], "2": [-0.100,0], "3": [-0.075,0]}
     }
   },
   "parts": {
@@ -33,11 +33,11 @@
     "C22775": [["2",0.753,0],["1",-0.753,0]],
     "C22859": [["2",0.753,0],["1",-0.753,0]],
     "C2286": [["2",-0.75,0],["1",0.75,0]],
+    "C23164": [["2",0.753,0],["1",-0.753,0]],
     "C25803": [["2",0.753,0],["1",-0.753,0]],
     "C25804": [["2",0.753,0],["1",-0.753,0]],
+    "C266128": [["2",1.15,0.95],["3",-1.15,0],["1",1.15,-0.95]],
     "C295747": [["1",-1,2.925],["2",1,2.925],["3",3.35,-2.925],["4",-3.35,-2.925]],
-    "C55130211": [["1",1.235,-0.95],["2",1.235,0.95],["3",-1.235,0]],
-    "C57112": [["2",0.7,0],["1",-0.7,0]],
     "C98457": [["1",-3.575,-3.562],["2",-2.925,-3.562],["3",-2.275,-3.562],["4",-1.625,-3.562],["5",-0.975,-3.562],["6",-0.325,-3.562],["7",0.325,-3.562],["8",0.975,-3.562],["9",1.625,-3.562],["10",2.275,-3.562],["11",2.925,-3.562],["12",3.575,-3.562],["24",-3.575,3.562],["23",-2.925,3.562],["22",-2.275,3.562],["21",-1.625,3.562],["20",-0.975,3.562],["19",-0.325,3.562],["18",0.325,3.562],["17",0.975,3.562],["16",1.625,3.562],["15",2.275,3.562],["14",2.925,3.562],["13",3.575,3.562]]
   }
 }

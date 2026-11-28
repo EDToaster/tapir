@@ -233,7 +233,7 @@ def build():
     # Bottom silkscreen is mirrored so it reads correctly from the bottom.
     label(b, f"TMR HALF COUPON REV {REV}", 19.0, 2.4, B, 1.0)
     label(b, "RAIL A  K1-K3  100nF bypass", 16.0, 4.9, B, 0.8)
-    label(b, "RAIL B  K4-K6  10nF bypass", 32.5, 41.6, B, 0.8)
+    label(b, "RAIL B  K4-K6  100nF bypass", 32.5, 41.6, B, 0.8)
     label(b, "MUX A", 25.0, 6.6, B, 0.8); label(b, "MUX B", 29.0, 26.0, B, 0.8)
     label(b, "JLCJLCJLCJLC", 52.0, 47.5, B, 0.8)
     # Decoration goes on last, so it can keep clear of every mark above.

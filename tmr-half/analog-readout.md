@@ -4,7 +4,7 @@ How 28 sensor outputs get into the nRF52840's ADC, and why. This backs decision 
 
 ## The problem in one paragraph
 
-Each TMR2617S puts out a voltage that tracks how far its key is pressed. The ADC converts a voltage into a number, but only on its analog input pins. The nice!nano v2 has three free ones: P0.02 (AIN0), P0.29 (AIN5) and P0.31 (AIN7). An analog multiplexer is a chip of electronic switches. Four digital "select" pins choose which one of its 16 inputs is connected to its single output. Step the select pins through 0–15, read the ADC at each step, and one ADC pin reads 16 keys. Two multiplexers on two ADC pins cover 32 keys. If the muxes share the select pins, their outputs change together. The nRF52840 SAADC samples the two channels in sequence within each address step ([Nordic SAADC, Scan mode](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/saadc.html?contentId=bm_q_Ag2gilDS1VvOSYtDA), **drawing**).
+Each DRV5055A3 on the D20 coupon puts out a voltage that tracks how far its key is pressed. The ADC converts a voltage into a number, but only on its analog input pins. The nice!nano v2 has three free ones: P0.02 (AIN0), P0.29 (AIN5) and P0.31 (AIN7). An analog multiplexer is a chip of electronic switches. Four digital "select" pins choose which one of its 16 inputs is connected to its single output. Step the select pins through 0–15, read the ADC at each step, and one ADC pin reads 16 keys. Two multiplexers on two ADC pins cover 32 keys. If the muxes share the select pins, their outputs change together. The nRF52840 SAADC samples the two channels in sequence within each address step ([Nordic SAADC, Scan mode](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/saadc.html?contentId=bm_q_Ag2gilDS1VvOSYtDA), **drawing**).
 
 ## Architectures considered
 
@@ -12,12 +12,12 @@ Each TMR2617S puts out a voltage that tracks how far its key is pressed. The ADC
 | --- | --- | --- |
 | Two 16:1 muxes, shared select lines, two ADC pins | Yes: 4 select GPIOs, 2 analog pins, 4 spare channels | **Proposed.** Matches the [zmk-feature-hall-effect](https://github.com/cr3eperall/zmk-feature-hall-effect) driver. It requests one multichannel ADC read at each shared mux address. |
 | Parallel 8:1 muxes, one ADC pin each | No: 28 keys need 4 muxes and 4 analog pins, and only 3 are free | This is the libhmk layout. [GRIDDLE LX](https://erfi.dev/reference/griddle-lx-hall-effect-keyboard/) notes that all four boards in libhmk's tree use it, but it suits MCUs with more ADC pins. |
-| External multi-channel SPI or I2C ADC | Yes | Adds cost, power and a driver neither ZMK module has. No accuracy need justifies it: the internal 12-bit SAADC already gives ~820 counts of travel (see the sensor section of the decisions). |
+| External multi-channel SPI or I2C ADC | Yes | Adds cost, power and a driver neither ZMK module has. The internal 12-bit SAADC is expected to provide about 700–1130 counts of nominal Hall travel; measure before adding hardware. |
 | Precision low-resistance mux (for example ADI [ADG706](https://www.analog.com/en/products/adg706.html), 2.5 Ω, specified from 1.8 V) | Yes | Specified at 3.3 V, but several times the price. Low on-resistance buys nothing here (see below). Keep it as the fallback if the HC part misbehaves at 3.3 V. |
 
 ## Why the cheap 74HC4067 is enough
 
-The usual worry with a mux is its switch resistance, called RON: roughly 70–200 Ω for this family. That only matters when current flows through the switch. The nRF52840 ADC draws essentially no steady current. It briefly charges a small sampling capacitor, and Nordic lists 3 µs of acquisition time as enough for sources up to 10 kΩ ([SAADC](https://infocenter.nordicsemi.com/topic/ps_nrf52840/saadc.html), **drawing**). The TMR2617S has a driven op-amp output plus a few hundred ohms of switch, so it sits far below 10 kΩ. RON therefore affects settling time but not the reading.
+The mux adds switch resistance (RON). The nRF52840 ADC draws little steady current but briefly charges a sampling capacitor; Nordic lists 3 µs acquisition for sources up to 10 kΩ ([SAADC](https://infocenter.nordicsemi.com/topic/ps_nrf52840/saadc.html), **drawing**). The DRV5055 has a driven analog output rated to source or sink 1 mA continuously ([TI Rev. C §5.3](https://www.ti.com/lit/ds/symlink/drv5055.pdf), **drawing**), and the mux adds a few hundred ohms. The 5 kΩ Thevenin resistance of MON plus the mux is also within Nordic's 10 kΩ acquisition guideline. Keep the initial 10 µs acquisition and confirm the loaded sensor transient with T3; the static output-current rating alone cannot bound its recovery.
 
 Settling estimate (**nominal**):
 
@@ -29,7 +29,7 @@ Settling estimate (**nominal**):
 | Settle to 12 bits (~9 time constants) | ~0.2 µs | |
 | Select-to-output switching | 60 ns at 4.5 V, 300 ns at 2 V | **Drawing**, TI. 3.3 V falls between. |
 
-The switch itself is settled in well under 1 µs. The unknown is how quickly the sensor's own output stage recovers when it is suddenly connected to the ~50 pF common node, which still holds the previous key's voltage. The TMR2617S lists 50 kHz bandwidth, so recovery could plausibly take several microseconds. Only a measurement on the test board will tell. For comparison, GRIDDLE LX swept settle time from 20 µs down to 2 µs on 3.3 V 8:1 muxes with Hall sensors and found no settling trend, so it ships at 2 µs ([GRIDDLE LX](https://erfi.dev/reference/griddle-lx-hall-effect-keyboard/), **measured** by that project with different sensors).
+The switch RC estimate is well under 1 µs. The DRV5055 output stage still has to charge the mux common node from the previous key's voltage. Its 20 kHz magnetic bandwidth and 10 µs typical field-to-output propagation ([TI Rev. C §5.5](https://www.ti.com/lit/ds/symlink/drv5055.pdf), **drawing**) are for magnetic response. Use T3 to measure mux-load recovery with both directions and the largest steps. Start at 20 µs of address settling and compare against a longer reference. GRIDDLE LX found no settling trend between 20 µs and 2 µs on a different Hall sensor and 8:1 mux ([GRIDDLE LX](https://erfi.dev/reference/griddle-lx-hall-effect-keyboard/), **measured** by that project).
 
 For 16 addresses and two sequential samples per address, allow 3 µs acquisition and about 2 µs conversion per sample. Nordic lists 3 µs acquisition for source resistance up to 10 kΩ ([SAADC, Acquisition time and Scan mode](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/saadc.html?contentId=bm_q_Ag2gilDS1VvOSYtDA), **drawing**). A 2 µs address wait gives 16 × (2 + 2 × 5) = 192 µs. A 20 µs wait gives 16 × (20 + 2 × 5) = 480 µs. Both figures are estimated hardware lower bounds for complete scans. They exclude GPIO, driver and scheduling overhead, transport, processing, repeat reads and averaging. Using 10 µs acquisition, as in the coupon's starting ZMK sketch, makes the second estimate 704 µs for the same 16-address scan. Do not infer a measured 1 kHz rate from these figures.
 
@@ -37,7 +37,7 @@ The ZMK driver uses `k_usleep` for `address-to-read-delay`. The elapsed delay de
 
 | Noise budget item | Value | What it means |
 | --- | --- | --- |
-| TMR2617S output noise | Up to 10 mV peak-to-peak at 3.3 V over 5 kHz ([MDT datasheet, p. 4](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf), **drawing**) | About 12 counts at 12 bits over a nominal 3.3 V ADC span, or 1.5% of a 0.66 V signal (**estimates**). The coupon's bypass, ADC and rail normalization may change the observed noise. |
+| DRV5055A3 output noise | 3 mV peak-to-peak typical ([TI Rev. C §5.5](https://www.ti.com/lit/ds/symlink/drv5055.pdf), **drawing**) | About four counts at 12 bits over a nominal 3.3 V ADC span (**allowance** for sensor noise alone). Measure the combined sensor, mux, ADC and MON noise. |
 
 If the smallest trigger step is near the observed noise, try averaging and use T2 to find the smallest useful window. Averaging reduces random noise when samples are sufficiently independent. It cannot be sized from the peak-to-peak datasheet value alone. Taking extra samples costs ADC time, and averaging across scans adds response delay. Record peak-to-peak noise, RMS noise and scan time with the proposed filter. Check rapid-trigger thresholds against measured counts per millimetre in the part of travel they use.
 
@@ -57,8 +57,21 @@ Neither datasheet specifies RON at 3.3 V. Nexperia warns that on-resistance beco
 - Keep the muxes on the module's 3.3 V supply while pulsing a sensor rail. Use a 100 nF bypass capacitor at each mux supply pin (**drawing**, coupon schematic).
 - Before switching any sensor rail or the module's 3.3 V supply off, stop ADC sampling and drive S0–S3 low. Keep sampling stopped while the relevant supply is off. Restore power before driving an address and use the measured wake delay before reading a key. Keep any other driven signals to an unpowered mux low or inactive. The [TI mux datasheet](https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf) includes input and output clamp-current limits; normal operation should avoid forward-biasing those clamps.
 - Tie unused inputs to GND after reserving the rail-monitor channel. The coupon puts grounded inputs between live channels. Use the final channel map for T3. For the full board, choose channel order and ground placement to fit routing and the measured settling budget.
-- Connect each mux output straight to its ADC pin. Leave an unpopulated series-resistor and capacitor footprint at the ADC input for noise experiments (the Artery reference design in the GRIDDLE LX table uses one).
-- Add an optional footprint at each sensor output for the datasheet's CL (0.1 nF; 10 nF max load) ([TMR2617S-AAC datasheet](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf)). Populate it only if the test board shows that sensor recovery limits settling.
+- Connect the mux to the ADC through R11/R12 (0 Ω) and leave C19/C20 empty. If T2 warrants a hardware low-pass, replace the link with a real isolation resistor before fitting the shunt cap at the ADC side, then retest T2/T3. The TI document gives no usable blanket direct-capacitance allowance; [§7.1.3](https://www.ti.com/lit/ds/symlink/drv5055.pdf) warns of output instability with an added direct shunt capacitor. Leave C11–C16 unpopulated. The 100 pF C17/C18 sit on the resistor-divider MON nodes and do not directly load sensor OUT.
+
+## Hall swing and calibration
+
+TI [Rev. C §5.6 and §§6.3.1–6.3.4](https://www.ti.com/lit/ds/symlink/drv5055.pdf) give a 1.65 V typical zero-field output and 15 mV/mT typical gain (14.3–15.8 at 25 °C) at 3.3 V, a ±88 mT minimum range at 25 °C at 3.3 V, and a linear output window from 0.2 V to VCC − 0.2 V (**drawing**). Both polarities have range; the output slope changes sign. The table uses nominal 3.3 V at both sensor and ADC, 4096 codes over 3.3 V, and the same 7.5 mT nominal rest field at both thicknesses (an **allowance** for 1.6 mm).
+
+| PCB | Field at rest → bottom | Nominal bottom OUT, either polarity | Nominal travel | Raw 12-bit counts |
+| --- | --- | --- | --- | --- |
+| 1.2 mm | 7.5 → 68 mT (**drawing**, [Gateron p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf); rest ±1 mT, bottom ±7 mT) | 0.630 or 2.670 V | 0.908 V | ~1126 |
+| 1.6 mm | 7.5 → 45–48 mT (**allowance**); Partial-Gauss separately reports ~40 mT at its 1.6 mm stack | 0.930–0.975 or 2.325–2.370 V | 0.563–0.608 V | ~698–754 |
+
+At 75 mT the nominal 1.2 mm extreme is 0.525 or 2.775 V, 0.325 V from the nearer linear limit. Combining the 25 °C VQ and sensitivity bounds gives about 0.205 V from that limit and 13 mT to the specified ±88 mT range at 3.3 V. At the estimated 48 mT 1.6 mm endpoint there is about 0.73 V nominal voltage margin and 40 mT magnetic margin. These are **allowances**; verify both rails, temperature and actual field in T1/T7. The loaded sensor voltage lowers the raw swing roughly in proportion to its own supply; also verify the clone's ADC VDD exceeds the maximum measured key voltage.
+
+For a field estimate, let `q = Vout / Vsensor` from the ground-subtracted same-rail MON ratio below. At 25 °C, `B_mT ≈ (q − 0.5) / (0.015 / 3.3)`; gauss is ten times that value. The typical gain and zero offset make this an estimate, especially at rest. Calibrate every key from measured rest and bottom endpoints on the assembled board, preserve its direction, and compare the minimum observed travel between keys. The ZMK sketch uses one direction per mux and needs matching measured directions within a group; a mixed group needs an explicit per-key inversion strategy.
+
 ## Supply and reference
 
 With gain 1/4 and reference VDD/4, the ADC full scale follows the nRF52840's own VDD ([Nordic SAADC, Reference](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/saadc.html?contentId=bm_q_Ag2gilDS1VvOSYtDA), **drawing**). The sensor output scales with its own supply. The module regulator, rail FET and shunt can leave those two voltages different. Setting VDD/4 alone leaves that difference in the reading.

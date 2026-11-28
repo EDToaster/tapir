@@ -2462,7 +2462,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "10R"
+		(property "Value" "4R7"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -2487,7 +2487,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "10 ohm 1% 0603"
+		(property "Description" "4.7 ohm 1% 0603"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -2512,7 +2512,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603WAF100JT5E"
+		(property "MPN" "0603WAF470KT5E"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -2524,7 +2524,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C22859"
+		(property "LCSC" "C23164"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -2628,11 +2628,11 @@
 			)
 		)
 	)
-	(footprint "TmrHalf:SOT-23-3_TMR2617S"
+	(footprint "TmrHalf:SOT-23-3_DBZ_Coupon"
 		(layer "B.Cu")
 		(uuid "1d991167-4c40-5768-8c10-6e1f143a236d")
 		(at 113.5 137.45 -90)
-		(descr "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole")
+		(descr "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole")
 		(property "Reference" "U4"
 			(at 0 2.4 90)
 			(layer "B.SilkS")
@@ -2646,7 +2646,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TMR2617S-AAC-0.500-500"
+		(property "Value" "DRV5055A3QDBZR"
 			(at 0 -2.4 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -2671,7 +2671,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "MDT linear TMR sensor, SOT-23-3"
+		(property "Description" "TI linear Hall sensor, SOT-23 (DBZ)"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -2683,7 +2683,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TMR2617S-AAC-0.500-500"
+		(property "MPN" "DRV5055A3QDBZR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -2695,7 +2695,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C55130211"
+		(property "LCSC" "C266128"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -2744,8 +2744,8 @@
 			(uuid "d0a6de41-6794-56c4-894a-b0a3568afe97")
 		)
 		(fp_rect
-			(start -0.825 1.475)
-			(end 0.825 -1.475)
+			(start -0.65 1.46)
+			(end 0.65 -1.46)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -2755,8 +2755,8 @@
 			(uuid "c44b6ad3-201c-59d3-a49c-71fb95ce183f")
 		)
 		(fp_circle
-			(center -0.45 0.95)
-			(end -0.3 0.95)
+			(center -0.4 0.95)
+			(end -0.25 0.95)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -2793,7 +2793,7 @@
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "OUT4")
-			(pinfunction "VOUT")
+			(pinfunction "OUT")
 			(pintype "output")
 			(uuid "2f57ec65-ba68-5a49-a4b7-e04d440deb57")
 		)
@@ -4289,7 +4289,7 @@
 		(path "/2eb270aa-255f-5d68-80b7-1d26c27ca31a")
 		(sheetname "/")
 		(sheetfile "tmr-coupon.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 0.51)
@@ -5926,7 +5926,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "10nF"
+		(property "Value" "100nF"
 			(at 0 -1.43 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -5951,7 +5951,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "10 nF 50 V X7R 0603"
+		(property "Description" "100 nF 50 V X7R 0603"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -5976,7 +5976,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603B103K500NT"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -5988,7 +5988,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C57112"
+		(property "LCSC" "C14663"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -6253,11 +6253,11 @@
 			)
 		)
 	)
-	(footprint "TmrHalf:SOT-23-3_TMR2617S"
+	(footprint "TmrHalf:SOT-23-3_DBZ_Coupon"
 		(layer "B.Cu")
 		(uuid "6a365823-8142-5439-a367-8e21f6a7f2c3")
 		(at 151.6 118.4 -90)
-		(descr "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole")
+		(descr "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole")
 		(property "Reference" "U3"
 			(at 0 2.4 90)
 			(layer "B.SilkS")
@@ -6271,7 +6271,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TMR2617S-AAC-0.500-500"
+		(property "Value" "DRV5055A3QDBZR"
 			(at 0 -2.4 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -6296,7 +6296,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "MDT linear TMR sensor, SOT-23-3"
+		(property "Description" "TI linear Hall sensor, SOT-23 (DBZ)"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -6308,7 +6308,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TMR2617S-AAC-0.500-500"
+		(property "MPN" "DRV5055A3QDBZR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -6320,7 +6320,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C55130211"
+		(property "LCSC" "C266128"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -6369,8 +6369,8 @@
 			(uuid "eab84d67-b5f6-570b-8ecf-10c29d4e3e64")
 		)
 		(fp_rect
-			(start -0.825 1.475)
-			(end 0.825 -1.475)
+			(start -0.65 1.46)
+			(end 0.65 -1.46)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -6380,8 +6380,8 @@
 			(uuid "5b6dac95-86f9-5027-b5e0-1911ac510bb9")
 		)
 		(fp_circle
-			(center -0.45 0.95)
-			(end -0.3 0.95)
+			(center -0.4 0.95)
+			(end -0.25 0.95)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -6418,7 +6418,7 @@
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "OUT3")
-			(pinfunction "VOUT")
+			(pinfunction "OUT")
 			(pintype "output")
 			(uuid "407cdc69-2314-5a15-951b-c502f87192f0")
 		)
@@ -6434,11 +6434,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "TmrHalf:SOT-23-3_TMR2617S"
+	(footprint "TmrHalf:SOT-23-3_DBZ_Coupon"
 		(layer "B.Cu")
 		(uuid "6d7d8b40-2f6d-5397-a7de-260e11e23b09")
 		(at 132.55 118.4 -90)
-		(descr "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole")
+		(descr "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole")
 		(property "Reference" "U2"
 			(at 0 2.4 90)
 			(layer "B.SilkS")
@@ -6452,7 +6452,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TMR2617S-AAC-0.500-500"
+		(property "Value" "DRV5055A3QDBZR"
 			(at 0 -2.4 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -6477,7 +6477,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "MDT linear TMR sensor, SOT-23-3"
+		(property "Description" "TI linear Hall sensor, SOT-23 (DBZ)"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -6489,7 +6489,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TMR2617S-AAC-0.500-500"
+		(property "MPN" "DRV5055A3QDBZR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -6501,7 +6501,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C55130211"
+		(property "LCSC" "C266128"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -6550,8 +6550,8 @@
 			(uuid "488b4bfa-2589-5142-aa4b-db3d5d7f3207")
 		)
 		(fp_rect
-			(start -0.825 1.475)
-			(end 0.825 -1.475)
+			(start -0.65 1.46)
+			(end 0.65 -1.46)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -6561,8 +6561,8 @@
 			(uuid "7591d35e-f7c0-52c9-8d9b-7403d45326ff")
 		)
 		(fp_circle
-			(center -0.45 0.95)
-			(end -0.3 0.95)
+			(center -0.4 0.95)
+			(end -0.25 0.95)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -6599,7 +6599,7 @@
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "OUT2")
-			(pinfunction "VOUT")
+			(pinfunction "OUT")
 			(pintype "output")
 			(uuid "3c04d2d8-0542-5b6b-aa4e-4b740cea9ae5")
 		)
@@ -7909,7 +7909,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "10nF"
+		(property "Value" "100nF"
 			(at 0 -1.43 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -7934,7 +7934,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "10 nF 50 V X7R 0603"
+		(property "Description" "100 nF 50 V X7R 0603"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -7959,7 +7959,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603B103K500NT"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -7971,7 +7971,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C57112"
+		(property "LCSC" "C14663"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -8578,7 +8578,7 @@
 		(path "/9e36edf1-c126-5cc7-b96c-3f74153022e5")
 		(sheetname "/")
 		(sheetfile "tmr-coupon.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 0.51)
@@ -9056,7 +9056,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "10R"
+		(property "Value" "4R7"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -9081,7 +9081,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "10 ohm 1% 0603"
+		(property "Description" "4.7 ohm 1% 0603"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -9106,7 +9106,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603WAF100JT5E"
+		(property "MPN" "0603WAF470KT5E"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -9118,7 +9118,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C22859"
+		(property "LCSC" "C23164"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -11795,11 +11795,11 @@
 			)
 		)
 	)
-	(footprint "TmrHalf:SOT-23-3_TMR2617S"
+	(footprint "TmrHalf:SOT-23-3_DBZ_Coupon"
 		(layer "B.Cu")
 		(uuid "ee8ace64-a633-5dab-95d5-fbfdb148304c")
 		(at 151.6 137.45 -90)
-		(descr "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole")
+		(descr "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole")
 		(property "Reference" "U6"
 			(at 0 2.4 90)
 			(layer "B.SilkS")
@@ -11813,7 +11813,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TMR2617S-AAC-0.500-500"
+		(property "Value" "DRV5055A3QDBZR"
 			(at 0 -2.4 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -11838,7 +11838,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "MDT linear TMR sensor, SOT-23-3"
+		(property "Description" "TI linear Hall sensor, SOT-23 (DBZ)"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -11850,7 +11850,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TMR2617S-AAC-0.500-500"
+		(property "MPN" "DRV5055A3QDBZR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -11862,7 +11862,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C55130211"
+		(property "LCSC" "C266128"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -11911,8 +11911,8 @@
 			(uuid "a41b2fce-806d-5fec-b48c-165f06f24a68")
 		)
 		(fp_rect
-			(start -0.825 1.475)
-			(end 0.825 -1.475)
+			(start -0.65 1.46)
+			(end 0.65 -1.46)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -11922,8 +11922,8 @@
 			(uuid "1e9fbb27-c4ef-57d7-b297-ee5cf3e2750e")
 		)
 		(fp_circle
-			(center -0.45 0.95)
-			(end -0.3 0.95)
+			(center -0.4 0.95)
+			(end -0.25 0.95)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -11960,7 +11960,7 @@
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "OUT6")
-			(pinfunction "VOUT")
+			(pinfunction "OUT")
 			(pintype "output")
 			(uuid "5d2c0af0-546d-5f12-a059-1038f6150d2b")
 		)
@@ -12161,11 +12161,11 @@
 			)
 		)
 	)
-	(footprint "TmrHalf:SOT-23-3_TMR2617S"
+	(footprint "TmrHalf:SOT-23-3_DBZ_Coupon"
 		(layer "B.Cu")
 		(uuid "f86e2c43-64bd-578d-bb6f-59b9bab62e79")
 		(at 113.5 118.4 -90)
-		(descr "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole")
+		(descr "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole")
 		(property "Reference" "U1"
 			(at 0 2.4 90)
 			(layer "B.SilkS")
@@ -12179,7 +12179,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TMR2617S-AAC-0.500-500"
+		(property "Value" "DRV5055A3QDBZR"
 			(at 0 -2.4 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -12204,7 +12204,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "MDT linear TMR sensor, SOT-23-3"
+		(property "Description" "TI linear Hall sensor, SOT-23 (DBZ)"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -12216,7 +12216,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TMR2617S-AAC-0.500-500"
+		(property "MPN" "DRV5055A3QDBZR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12228,7 +12228,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C55130211"
+		(property "LCSC" "C266128"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12277,8 +12277,8 @@
 			(uuid "3e80d517-6eea-56fa-b489-4f3e239c11b8")
 		)
 		(fp_rect
-			(start -0.825 1.475)
-			(end 0.825 -1.475)
+			(start -0.65 1.46)
+			(end 0.65 -1.46)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -12288,8 +12288,8 @@
 			(uuid "fd5ac341-7555-501d-b01a-ff12f7827508")
 		)
 		(fp_circle
-			(center -0.45 0.95)
-			(end -0.3 0.95)
+			(center -0.4 0.95)
+			(end -0.25 0.95)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -12326,7 +12326,7 @@
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "OUT1")
-			(pinfunction "VOUT")
+			(pinfunction "OUT")
 			(pintype "output")
 			(uuid "1b9228f7-3c17-5447-819e-1fd14ffd7bc1")
 		)
@@ -12342,11 +12342,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "TmrHalf:SOT-23-3_TMR2617S"
+	(footprint "TmrHalf:SOT-23-3_DBZ_Coupon"
 		(layer "B.Cu")
 		(uuid "fa1a5047-6f26-5306-b485-ed2e921bcfff")
 		(at 132.55 137.45 -90)
-		(descr "MDT TMR2617S SOT-23-3, short toe on the pin 1-2 row for placement beside the Gateron centre hole")
+		(descr "TI DBZ SOT-23, short toe on the pin 1-2 row beside the Gateron centre hole")
 		(property "Reference" "U5"
 			(at 0 2.4 90)
 			(layer "B.SilkS")
@@ -12360,7 +12360,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TMR2617S-AAC-0.500-500"
+		(property "Value" "DRV5055A3QDBZR"
 			(at 0 -2.4 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -12385,7 +12385,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "MDT linear TMR sensor, SOT-23-3"
+		(property "Description" "TI linear Hall sensor, SOT-23 (DBZ)"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -12397,7 +12397,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TMR2617S-AAC-0.500-500"
+		(property "MPN" "DRV5055A3QDBZR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12409,7 +12409,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C55130211"
+		(property "LCSC" "C266128"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12458,8 +12458,8 @@
 			(uuid "b09d6fc7-2aae-50ad-a03e-9d9d5710f11c")
 		)
 		(fp_rect
-			(start -0.825 1.475)
-			(end 0.825 -1.475)
+			(start -0.65 1.46)
+			(end 0.65 -1.46)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -12469,8 +12469,8 @@
 			(uuid "4084f038-61b1-5396-92f3-687b9cc49f4f")
 		)
 		(fp_circle
-			(center -0.45 0.95)
-			(end -0.3 0.95)
+			(center -0.4 0.95)
+			(end -0.25 0.95)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -12507,7 +12507,7 @@
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "OUT5")
-			(pinfunction "VOUT")
+			(pinfunction "OUT")
 			(pintype "output")
 			(uuid "43629db0-43be-558d-8047-07fd8ec515f0")
 		)
@@ -12542,7 +12542,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "10nF"
+		(property "Value" "100nF"
 			(at 0 -1.43 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -12567,7 +12567,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" "10 nF 50 V X7R 0603"
+		(property "Description" "100 nF 50 V X7R 0603"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -12592,7 +12592,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603B103K500NT"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12604,7 +12604,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C57112"
+		(property "LCSC" "C14663"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -15208,10 +15208,10 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "RAIL B  K4-K6  10nF bypass"
+	(gr_text "RAIL B  K4-K6  100nF bypass"
 		(at 132.5 141.6 0)
 		(layer "B.SilkS")
-		(uuid "ab39671f-0f5e-53e6-b48a-25398adc46db")
+		(uuid "3e98c71c-8e20-5f1e-beaa-aaa3f59734f5")
 		(effects
 			(font
 				(size 1 1)

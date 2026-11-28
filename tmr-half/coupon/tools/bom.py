@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAKER = {"TMR2617S": "MultiDimension (MDT)", "CD74HC": "Texas Instruments", "AO3401A": "Alpha & Omega",
+MAKER = {"DRV5055": "Texas Instruments", "CD74HC": "Texas Instruments", "AO3401A": "Alpha & Omega",
          "CC0603": "YAGEO", "0603B": "Fenghua (FH)", "CL10": "Samsung Electro-Mechanics", "0603WAF": "UNI-ROYAL",
          "S2B-PH": "JST", "PCM12SMTR": "C&K", "KT-0603R": "Hubei KENTO"}
 HAND = [

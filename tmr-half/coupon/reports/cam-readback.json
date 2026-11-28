@@ -33,7 +33,7 @@
     },
     "B_Silkscreen.gbo": {
       "function": "Legend,Bot",
-      "objects": 1523
+      "objects": 1543
     },
     "F_Paste.gtp": {
       "function": "Paste,Top",

@@ -7,7 +7,7 @@
   },
   "pin_sources": {
     "A1": "https://nicekeyboards.com/docs/nice-nano/pinout-schematic/ (v2 top-view map, confirm actual clone)",
-    "U1-U6": "https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf (MDT pin assignment and package)",
+    "U1-U6": "https://www.ti.com/lit/ds/symlink/drv5055.pdf (Rev. C table 4-1, DBZ pin assignment)",
     "U7-U8": "https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf (TI pin functions)",
     "Q1-Q3": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3401A.pdf (p. 1, pin order and diode)",
     "J1": "https://jlcpcb.com/partdetail/JST-S2B_PH_SM4_TB_LF_SN/C295747 (JST connector; board convention positive on pin 1)",
@@ -67,11 +67,15 @@
     "C19": {"1":"AIN_A","2":"GND"},
     "C20": {"1":"AIN_B","2":"GND"}
   },
+  "dnp": {
+    "C11":true, "C12":true, "C13":true, "C14":true, "C15":true, "C16":true,
+    "C17":false, "C18":false, "C19":true, "C20":true
+  },
   "values": {
-    "R1":"100R", "R2":"100R", "R3":"100k", "R4":"100k", "R5":"10R", "R6":"10R",
+    "R1":"100R", "R2":"100R", "R3":"100k", "R4":"100k", "R5":"4R7", "R6":"4R7",
     "R7":"10k", "R8":"10k", "R9":"10k", "R10":"10k", "R11":"0R", "R12":"0R",
     "R13":"10k", "R14":"100k", "R15":"1k",
-    "C1":"100nF", "C2":"100nF", "C3":"100nF", "C4":"10nF", "C5":"10nF", "C6":"10nF",
+    "C1":"100nF", "C2":"100nF", "C3":"100nF", "C4":"100nF", "C5":"100nF", "C6":"100nF",
     "C7":"100nF", "C8":"100nF", "C9":"1uF",
     "C11":"100pF", "C12":"100pF", "C13":"100pF", "C14":"100pF", "C15":"100pF", "C16":"100pF",
     "C17":"100pF", "C18":"100pF", "C19":"1nF", "C20":"1nF"

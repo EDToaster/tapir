@@ -20,14 +20,13 @@ NAME = f"{STEM}-rev{REV}"
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Rotation offsets for the exact JLCPCB part numbers, verified against the assembly library
 # by check_cpl.py. A different package/library part must be checked even if its footprint name matches.
-ROTATION = {"C15127": 180, "C55130211": 180, "C98457": 270,
+ROTATION = {"C15127": 180, "C266128": 180, "C98457": 270,
             "C295747": 0, "C221841": 0, "C2286": 180}
 # Vector from our origin to the assembler datum, in the assembler's unrotated
 # Y-up view. PCM12SMTR uses a peg-line origin here; the EasyEDA datum is
 # (3000 - 2998.4255) * 0.254 mm toward the terminals. All others use the
 # shared package datum, not the bounding box of the lands.
-DATUM_OFFSET = {"C221841": (0.0, (3000 - 2998.4255) * 0.254),
-                "C55130211": (0.0, 0.0)}
+DATUM_OFFSET = {"C221841": (0.0, (3000 - 2998.4255) * 0.254)}
 
 
 def run(*args):

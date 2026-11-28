@@ -1,8 +1,8 @@
 {
-  "TMR2617S-AAC-0.500-500": {
-    "url": "https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf",
-    "page": "3, Pin Configuration",
-    "pins": "1:VCC 2:VOUT 3:GND"
+  "DRV5055A3QDBZR": {
+    "url": "https://www.ti.com/lit/ds/symlink/drv5055.pdf",
+    "page": "3, Rev. C figure 4-1 and table 4-1 (DBZ SOT-23)",
+    "pins": "1:VCC 2:OUT 3:GND"
   },
   "CD74HC4067SM96": {
     "url": "https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf",

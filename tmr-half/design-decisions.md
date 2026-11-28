@@ -15,11 +15,11 @@ Last updated 2026-11-27.
 | D3 | Controller: nice!nano v2 clone (nRF52840), same pinout as the original | Decided | The owner already has one. Pin budget in D7. |
 | D4 | Switch: Gateron Low Profile Magnetic Jade Pro (Jade is the alternate) | Decided | It has an MX-style cross stem and a low profile. It is the switch Partial-Gauss built around, so D5's placement and field measurement apply directly. It needs low-profile MX-stem caps (for example NuPhy nSA), not standard MX caps. |
 | D5 | Follow Partial-Gauss sensor placement: centre the sensor 4.40 mm south of the switch centre on the PCB underside | Decided | The offset comes from the [Partial-Gauss footprint, commit 22332cc](https://github.com/cr3eperall/partialgauss/tree/22332cc41146e4ef1578647862eb83c12e0bae82) (**drawing**). Partial-Gauss reports about 400 G at its Hall sensor with a 1.6 mm PCB. [Gateron KS-33D, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf) shows a 1.20 mm PCB and specifies 75 ± 10 Gs at rest and 680 ± 70 Gs at bottom-out (**drawing**). Thickness is separate: see D12 and T1. |
-| D6 | Sensor: MDT TMR2617S-AAC, factory-calibrated stock build TMR2617S-AAC-0.500-500 | Decided | Z-axis linear TMR in SOT-23-3 with the same pinout as the Partial-Gauss Hall sensor. It is calibrated at the factory, so no programming order is needed. Variant choice and stock risk in [Sensor](#sensor). |
+| D6 | Sensor: MDT TMR2617S-AAC, factory-calibrated stock build TMR2617S-AAC-0.500-500 | Decided | Original project choice and retained alternate. JLCPCB denied the owner's preorder. D20 substitutes a Hall sensor on the coupon; formal supersession of D6 is pending owner approval. See [Original sensor](#original-sensor). |
 | D7 | Readout: two TI CD74HC4067SM96 16:1 analog multiplexers (SSOP-24) with shared select lines, one ADC input each | Proposed | The nice!nano only has three free analog inputs, so 28 keys need muxes; 32 channels leave 4 spare. The ADC draws almost no current, so the mux's 70–200 Ω switch resistance only affects settling, which works out well under 1 µs. Sensor recovery is the unknown and D10 measures it. Parallel 8:1 muxes need 4 ADC pins, and an external ADC adds parts and needs a driver. Full reasoning in [analog-readout.md](analog-readout.md); pin plan in [Readout](#readout). |
 | D8 | Firmware in two stages. The test board runs ZMK with [zmk-feature-hall-effect](https://github.com/cr3eperall/zmk-feature-hall-effect) (MIT). Then custom Rust firmware (embassy-nrf, embassy-usb) with a WebUSB web page for changing thresholds. The final build runs the Rust firmware. | Decided | ZMK's `he,kscan-multiplexer` driver already handles shared select lines across several muxes, so it gets the test board scanning without new code. Its thresholds live in devicetree and need a reflash, which is what the Rust stage fixes. embassy-usb has a [WebUSB class](https://docs.rs/embassy-usb/latest/embassy_usb/class/web_usb/index.html). [RMK](https://github.com/rmk-rs/rmk/discussions/525) has no analog matrix yet. See [Firmware](#firmware). |
-| D9 | Put a switch on the sensor power rail. Firmware decides whether to pulse it. | Proposed | 28 sensors draw up to 8.4 mA whenever powered, which only matters on battery. The switch is cheap and keeps D2's battery option open. Pulsing saves little at 1 kHz because the 100 nF bypass capacitors refill on every pulse. Budget in [Power](#power). |
-| D10 | Build a 2 × 3 key test coupon before the full board. Design is in [coupon/](coupon/README.md); not ordered. | Proposed | Confirms the field at the TMR2617S and the 0.5 vs 0.75 choice. Also measures mux settling, noise and pulsed-power behaviour, with 100 nF and 10 nF bypass capacitors, and with and without the optional 0.1 nF output capacitor. The owner asked for the coupon and delegated its design choices, listed in [Test coupon](#test-coupon). |
+| D9 | Put a switch on the sensor power rail. Firmware must support pulsing for a practical battery target with the Hall build. | Proposed | 28 DRV5055A3s alone draw about 56 mA typical always-on in TI Rev. C. Measure wake time and duty-cycle savings before choosing battery scan policy; see [Power](#power). |
+| D10 | Build a 2 × 3 key test coupon before the full board. Design is in [coupon/](coupon/README.md); not ordered. | Proposed | Measures field, direction, headroom, mux settling, noise and pulsed-power behaviour with the same D20 assembly at both thicknesses. |
 | D11 | Build a small bare-metal coupon test program as the first slice of the Rust firmware in D8 | Proposed | T3 needs a controlled delay from address change to sampling. T6 needs control of the rail pins and a timed read of a key. Keep ZMK for bring-up and the steady-state tests. No test firmware is implemented yet. |
 | D12 | Compare nominal 1.2 mm and 1.6 mm coupons before choosing full-board thickness | Proposed | T1 will compare measured thickness, field and travel swing using the same design and parts. The owner chooses assembled batches or one assembled thickness plus bare boards to hand-populate. |
 | D13 | Put an AO3401A series reverse-polarity FET and a reverse-polarity indicator ahead of the battery switch | Proposed | Q3 blocks the usual battery-only reverse connection. The LED checks the raw battery polarity with the switch off. With USB connected and the switch on, the charger can turn Q3 on even with a reversed pack. Follow the [battery first-connection procedure](coupon/README.md#optional-battery). |
@@ -29,6 +29,7 @@ Last updated 2026-11-27.
 | D17 | Use the checked-in two-layer route for review; keep its coverage gaps visible | Proposed | The [layout report](coupon/reports/analog-layout.json) shows three of ten analog nets at or above 80% opposite-layer ground and at least two through stitches per filled region. Per-net lower limits guard against regression. Owner approval and T2–T4 are still needed. |
 | D18 | Accept the rev A warning LED's continuous reverse bias for the bench coupon without a series protection diode | Proposed | At a 4.2 V pack maximum, D1 is 0.8 V below its 5 V absolute reverse maximum. The [KT-0603R datasheet](https://www.lcsc.com/datasheet/lcsc_datasheet_1810231112_Hubei-KENTO-Elec-KT-0603R_C2286.pdf) specifies ≤5 µA at 5 V and 25 °C, not life or actual off-state drain. Use the current-limited indicator check and verify pack polarity with a meter. Revisit added protection for a full board. |
 | D19 | Add S0–S3 pull-downs on the full board, starting at 100 kΩ each | Proposed | Rev A leaves the lines without pulls; an undriven address has undefined selection and can raise mux input supply current. Check leakage, credible logic margins and sleep current on the full board before choosing the final values. |
+| D20 | Fit TI DRV5055A3QDBZR (DBZ SOT-23), JLCPCB C266128 Extended, at U1–U6 on the rev A coupon | Proposed | The owner chose this part after the preorder denial. It preserves the DBZ-compatible pinout and placement. See [Hall substitution](#hall-substitution) for drawing checks, stock, supply margin and test requirements. The 28-key sensor decision remains subject to owner approval and coupon results. |
 
 ## Sensor placement
 
@@ -47,13 +48,21 @@ Source: Partial-Gauss footprint `gauss_lib.pretty/HE_KB_switch.kicad_mod` at com
 Choices for this project:
 
 - Use a single-sided sensor placement. Put the sensor on B.Cu under the switch at the 4.40 mm offset shown above (**drawing**). Partial-Gauss reports about 400 G through its [1.6 mm PCB](https://github.com/cr3eperall/partialgauss/blob/22332cc41146e4ef1578647862eb83c12e0bae82/gauss.kicad_pcb) (**measured** by Partial-Gauss with its DRV5053 layout; measurement method and rest value unstated, see its [Notes](https://github.com/cr3eperall/partialgauss/blob/22332cc41146e4ef1578647862eb83c12e0bae82/README.md#notes)).
-- The [Gateron KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf) shows its Hall sensor under a 1.20 mm PCB. The adjacent mechanical view specifies 1.20 ± 0.05 mm. The drawing shows the magnet's north pole facing down and specifies 75 ± 10 Gs at rest and 680 ± 70 Gs bottomed (**drawing**). Nominal travel swing is 680 − 75 = 605 Gs, or about 1.00 V at 3.3 V with the selected TMR sensitivity if it sees the same field. The Partial-Gauss ~400 G reading would give a nominal 0.66 V change from zero field; its actual travel swing is unknown. The readings come from different sensor stacks, so the ratio of the two reported endpoint fields does not predict the resolution gain. Measure both thicknesses in T1.
-- At the high end of Gateron's tolerance, 680 + 70 = 750 Gs. That is 250 Gs below the TMR2617S-AAC family linear limit of 1,000 Gs ([MDT datasheet, pp. 2, 4–5](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf), **drawing**). The 0.500-500 variant also has an output swing limit: (0.95 − 0.50) / 0.000500 = 900 Gs nominal. At 750 Gs, the output moves 0.375 × VCC from midscale, to 12.5% or 87.5% of VCC depending on polarity. That leaves 7.5% of VCC, or 150 Gs nominal, before the nearer output limit. The 0.75 variant would nominally clip above 600 Gs at the same offset. These estimates use nominal calibration. Verify on the coupon because sensing height, offset and magnet strength can vary.
-- Keep a 100 nF bypass capacitor at every sensor. The [TMR2617S-AAC datasheet](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf) specifies C1 = 0.1 µF "as close as possible to the VCC and GND pins". Partial-Gauss reports more noise without them. The cost is a slower rail rise when power is pulsed, which D10 measures.
-- Pinout matches without remapping. The Partial-Gauss schematic symbol maps pad 1 VIN, 2 OUT, 3 GND. The TMR2617S-AAC datasheet gives 1 VCC, 2 VOUT, 3 GND (**drawing**, both).
+- The [Gateron KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf) shows its Hall sensor under a 1.20 mm PCB. The adjacent mechanical view specifies 1.20 ± 0.05 mm. The drawing shows the magnet's north pole facing down and specifies 75 ± 10 G at rest and 680 ± 70 G bottomed (**drawing**). The Gateron and Partial-Gauss fields come from different stacks. T1 compares the two thicknesses with the same D20 assembly.
 - Redraw the footprint in this project rather than copying the file. Partial-Gauss has no LICENSE file at the commit above. The dimensions here are recorded so the footprint can be rebuilt independently, with attribution.
 
-## Sensor
+## Hall substitution
+
+Use the exact A3 DBZ tape-and-reel part [DRV5055A3QDBZR](https://www.ti.com/product/DRV5055/part-details/DRV5055A3QDBZR), [JLCPCB C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) Extended or the same [LCSC C266128](https://www.lcsc.com/product-detail/Magnetic-Sensors_Texas-Instruments-DRV5055A3QDBZR_C266128.html) for hand fitting. It is single-source silicon even though the exact part is listed by multiple distributors. Confirm stock, assembly allowance and cost at release. Do not substitute a different gain, temperature-compensation variant or TO-92 part.
+
+- **Pinout and land pattern:** TI [Rev. C Table 4-1 and DBZ0003A drawing 4214838/F](https://www.ti.com/lit/ds/symlink/drv5055.pdf) give 1 VCC, 2 OUT, 3 GND; 1.90 mm pitch and 0.30–0.50 mm lead width. The TI example uses 1.30 × 0.60 mm lands on 2.10 mm row centres (0.40–1.70 mm inboard/outboard from origin). The coupon keeps the original copper: 1.10 × 0.60 mm at 1/2 and 1.45 × 0.60 mm at 3, spanning 0.50–1.60 and 0.50–1.95 mm respectively (**drawing**). For a centred body at TI's maximum 2.64 mm lead span, the lands extend 0.28 and 0.63 mm past the tips (**allowance**, ignores lead and placement asymmetry). The shorter heel keeps overlap under the leads; extending pins 1/2 to the TI example would cut into the present 0.3058 mm CAD clearance to the switch hole. Use this custom DBZ land pattern and inspect wetting and centring on the first article, especially the larger pad 3.
+- **Sensing element:** TI [Rev. C Fig. 6-5](https://www.ti.com/lit/ds/symlink/drv5055.pdf) places the active Hall point at body centre ±0.05 mm in plan and 0.650 ± 0.080 mm from the DBZ seating plane (**drawing**). [MDT Fig. 7, p. 6](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf) places the TMR area 1.48 ± 0.10 by 0.80 ± 0.10 mm from the molded edges of a 2.95 × 1.65 mm nominal body (near centre) and shows 0.65–0.85 mm from its marked package face to its sensing surface (**drawing**, different datum from TI). Keep the 4.40 mm south position borrowed from the DBZ DRV5053 [Partial-Gauss design](https://github.com/cr3eperall/partialgauss/tree/22332cc41146e4ef1578647862eb83c12e0bae82). The similar plan position and same sensed axis justify keeping the layout; measure the effective field in T1 because the sensing depth, switch seating and board stack differ.
+- **Rotation:** C266128 and the already checked AO3401A C15127 use the same [JLCEDA/EasyEDA Official Library model for C266128](https://easyeda.com/api/products/C266128/components?version=6.4.19.5) (UUID `2a819e02584e46aea9f04b619de61270`; [JLCEDA](https://lceda.cn/), [EasyEDA](https://easyeda.com)). In the unrotated vendor view with Y up, pins 1/2 are at (+1.15, −0.95)/(+1.15, +0.95) mm, and pin 3 is at (−1.15, 0). The +180° library offset in the existing bottom-side conversion aligns these numbered pads; the CPL uses the package centre with zero translation. Preview and production-file confirmation are still required.
+- **Electrical:** TI [Rev. C §§5.3–5.6](https://www.ti.com/lit/ds/symlink/drv5055.pdf) gives 3.0–3.63 V supply, 2 mA typical / 4 mA max at 3.3 V and zero field, 15 mV/mT typical (14.3–15.8), ±88 mT at 25 °C, 1.65 V typical zero-field output at 3.3 V, 3 mVpp typical output noise and 20 kHz sensing bandwidth (**drawing**). Keep both 10 kΩ/10 kΩ MON dividers and their 100 pF caps. Fit 100 nF at each supply and leave C11–C16 empty per §§7.1.3 and 7.4. The [coupon shunt calculation](coupon/README.md#sensor-rail-budget) explains 4.7 Ω and the loaded-rail checks; see [ADC scaling](analog-readout.md#hall-swing-and-calibration).
+
+## Original sensor
+
+D6 records the original low-current choice and alternate. It is not the population in the released coupon files. The 0.500-500 build nominally reaches the output limit at about 900 G, leaving about 150 G at the Gateron upper estimate of 750 G; a 0.75 build would reach it at about 600 G (**allowances** using nominal gain and offset).
 
 MDT [TMR2617S-AAC](https://www.dowaytech.com/en/TMR2617S-AAC-TMR-Linear-Sensors.html) facts used here, all **drawing** from the [datasheet](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf):
 
@@ -66,7 +75,7 @@ The output saturates at 45% of VCC either side of the 50% offset, so the usable 
 
 | Build | Signal at 3.3 V | Saturates at | Swing at 400 G | Orderable listing |
 | --- | --- | --- | --- | --- |
-| 0.500-500 (selected) | 1.65 mV/Gs | ~900 G | 20% VCC, 0.66 V, ~820 counts at 12 bits | [LCSC C55130211](https://www.lcsc.com/product-detail/C55130211.html), [JLCPCB C55130211](https://jlcpcb.com/partdetail/58850683-TMR2617S_AAC_0_500500/C55130211), [JLCPCB Assembly C9900288929](https://jlcpcb.com/partdetail/58837036-TMR2617S_AAC_0_500500/C9900288929) |
+| 0.500-500 (D6 original) | 1.65 mV/Gs | ~900 G | 20% VCC, 0.66 V, ~820 counts at 12 bits | [LCSC C55130211](https://www.lcsc.com/product-detail/C55130211.html), [JLCPCB C55130211](https://jlcpcb.com/partdetail/58850683-TMR2617S_AAC_0_500500/C55130211), [JLCPCB Assembly C9900288929](https://jlcpcb.com/partdetail/58837036-TMR2617S_AAC_0_500500/C9900288929) |
 | 0.75 (alternate) | ~2.5 mV/Gs | ~600 G | 30% VCC, ~0.99 V | [JLCPCB Assembly C9900176377](https://jlcpcb.com/partdetail/JLCPCBAssembly-TMR2617S_AAC_075/C9900176377); the listing does not state sensitivity or offset |
 | Custom | Any 0.100–2.000 | — | — | Programmed to order through [Calero](https://tmr-sensors.com/products/tmr2617) |
 
@@ -78,9 +87,9 @@ Why 0.500-500:
 - It leaves more than 2× headroom over the ~400 G Partial-Gauss reading. That covers a TMR sensing element that may sit at a different depth or offset than the DRV5053's.
 - Its signal per gauss is about the same as typical Hall sensors ([GRIDDLE LX](https://erfi.dev/reference/griddle-lx-hall-effect-keyboard/)). The gain over Hall is the roughly 20× lower current, not resolution.
 
-Gateron gives the field and its reference geometry in the KS-33D drawing. The 0.500-500 headroom calculation is in [Sensor placement](#sensor-placement). Keep the 0.75 option open until T1 shows the worst-case endpoints and the smallest travel swing. A nominal endpoint close to 600 Gs leaves little margin on a 0.75 build with the same offset.
+If sourcing resumes, requalify the exact 0.500-500 build before assembling it and run T1 with the MDT calibration. The 0.75 option is undocumented at its catalog listing and has too little nominal margin for the 1.2 mm Gateron field.
 
-Stock flag: on 2026-11-27, C55130211 showed zero stock at both JLCPCB and LCSC. See [Sensor stock](coupon/README.md#sensor-stock) for the dated minimum buy, pricing and alternatives.
+Stock flag: on 2026-11-27, C55130211 showed zero stock at both JLCPCB and LCSC; the owner reported that JLCPCB denied the preorder. See [Sensor stock](coupon/README.md#sensor-stock) for the current coupon path.
 
 ## Readout
 
@@ -96,33 +105,15 @@ Free analog inputs on the nice!nano v2 are P0.02 (AIN0), P0.29 (AIN5) and P0.31 
 | Sensor power enable | 1 GPIO driving the D9 load switch or P-MOSFET | Not P0.13, which controls the controller's own VCC output |
 | Spare analog | P0.31 / AIN7 | Free for a debug channel or a future battery divider |
 
-These pins are an **allowance**: check them against the clone's actual board before routing. Don't tie TMR2617S outputs together without a mux. Keep the muxes powered from the 3.3 V supply during sensor pulsing. Before turning off either sensor rail or the module's 3.3 V supply, stop sampling and drive the address lines low. See [Circuit rules](analog-readout.md#circuit-rules-for-the-schematic).
+These pins are an **allowance**: check them against the clone's actual board before routing. Keep each sensor output on its own mux input. Keep the muxes powered from the 3.3 V supply during sensor pulsing. Before turning off either sensor rail or the module's 3.3 V supply, stop sampling and drive the address lines low. See [Circuit rules](analog-readout.md#circuit-rules-for-the-schematic).
 
 ## Power
 
-Each TMR2617S draws up to 300 µA whenever it has power, whether or not it is being read. 28 of them draw up to 8.4 mA. USB supplies hundreds of milliamps, so this only matters on battery.
+At 3.3 V the 28 Hall sensors alone draw about 56 mA typical or 112 mA at the [TI Rev. C §5.5](https://www.ti.com/lit/ds/symlink/drv5055.pdf) 4 mA zero-field maximum (**drawing** and multiplication). The older [TI Rev. B §6.5 table](https://www.mouser.com/datasheet/2/405/1/drv5055-2402798.pdf) listed 6 mA typical and 10 mA max without a voltage-specific test condition (168/280 mA for 28). The differences make lot identification and measured current important. For scale, 500 mAh divided by 56 mA is about nine hours in a simple current-equivalent budget (**allowance**); this excludes everything else and is not a pack runtime prediction. The original TMR estimate was up to 8.4 mA. Verify the full-board regulator, inrush and rail partitioning even for USB; the coupon's 4.7 Ω shunt is sized for three sensors, not a full bank.
 
-Pulsing means switching the sensors on before a scan and off afterwards. For an illustrative budget, use 100 µs sensor power-on time from the MDT datasheet (**drawing**) plus the 192 µs hardware-only scan estimate. That gives a 292 µs on-time estimate before rail rise time, firmware and averaging. In the fully discharged case, each 100 nF bypass capacitor takes 100 nF × 3.3 V = 0.33 µC to refill. Each sensor draws up to 300 µA × 292 µs = 0.0876 µC while powered. For 10 nF, the refill term is 0.033 µC.
+For a battery Hall build, plan pulsed idle and active scanning with a measured power budget. As an **allowance**, assume 600 µs on-time (400 µs wake allowance plus the optimistic 192 µs hardware scan, rounded), 100 nF per key, full discharge between pulses and 2 mA while on. Each scan uses `28 × (0.33 µC refill + 1.20 µC operating) ≈ 42.8 µC`: about 43 mA at 1 kHz, 4.3 mA at 100 Hz, and 0.86 mA at 20 Hz. These estimates exclude the controller, muxes, dividers, FETs, actual inrush, wake/driver overhead and averaging. Real rails may retain charge. A 704 µs scan from the less optimistic acquisition/settling budget plus 400 µs exceeds 1 ms. Start with USB always-on, verify T6, then choose lower idle rate, active rate and duty cycle from measured latency and current. Pulsing at 1 kHz alone buys limited battery life.
 
-The following **estimates** use 28 sensors and full capacitor discharge between scans. Each pulsed figure is frequency × 28 × (refill charge + sensor charge). Controller, divider and switch consumption are excluded. T6 measures actual wake time and rail behavior.
-
-| Mode | 100 nF bypass | 10 nF bypass |
-| --- | --- | --- |
-| Always on | Up to 8.4 mA | Up to 8.4 mA |
-| Pulsed, 1 kHz | 11.7 mA | 3.38 mA |
-| Pulsed, 100 Hz | 1.17 mA | 0.338 mA |
-| Pulsed, 20 Hz idle | 0.234 mA | 0.068 mA |
-
-Switching can cost more current than leaving the sensors on if the bypass capacitors discharge far enough. Real rails may retain charge. Compare measured current and noise before changing the bypass or pulsing policy.
-
-The switch also sees 28 × 100 nF = 2.8 µF of capacitance at every turn-on. Pick a load switch with controlled turn-on, or a P-MOSFET sized for that current spike (Partial-Gauss used IRLML2402 MOSFETs). The rise time adds to the on-time above.
-
-Plan:
-
-- Hardware: include the switch. It costs one small part and one GPIO.
-- ZMK test board: sensors always on. The `he,kscan-multiplexer` driver has no sensor-enable pin; only `he,kscan-direct-pulsed` pulses. Also check for nRF52840 [anomaly 212](https://docs.nordicsemi.com/bundle/errata_nRF52840_Rev2/page/ERR/nRF52840/Rev2/latest/err_840.html) if both drivers are ever enabled.
-- Rust firmware: always on while scanning at 1 kHz over USB. Optionally drop to a slow pulsed scan after a period of no key activity, for future battery use.
-- D10 coupon: compare the fitted 100 nF and 10 nF options first. Measure rail rise and key settling in T6. A no-bypass comparison requires removing parts deliberately. Only reduce bypass if T2 shows acceptable noise; MDT specifies 0.1 µF in its application circuit (**drawing**).
+The full board has 2.8 µF of bypass before parasitics (**allowance**). Size the regulator and load switch for inrush and steady load; use suitably partitioned rails and controlled turn-on if needed. The coupon ZMK mux driver has no rail control. Keep it always-on for initial tests and use the bare-metal build for T6. Check nRF52840 [anomaly 212](https://docs.nordicsemi.com/bundle/errata_nRF52840_Rev2/page/ERR/nRF52840/Rev2/latest/err_840.html) if combining ZMK's direct-pulsed and mux drivers.
 
 ## Test coupon
 
@@ -132,11 +123,11 @@ The owner asked for a 2 × 2 or 2 × 3 coupon with an optional battery connectio
 | --- | --- | --- |
 | Size | 2 × 3 keys at 19.05 mm, 92 × 50 mm, 2 layers (**drawing**) | T1 compares nominal 1.2 mm and 1.6 mm. Three keys per rail let the centre key be tested with two same-rail neighbours. |
 | Mux | Two CD74HC4067SM96, shared select lines, one ADC pin each | Same architecture as D7. The coupon puts grounded inputs between live channels. The full board will have more populated channels, so recheck settling on it. |
-| Sensor rails | Two, each with an AO3401A, 10 Ω shunt and 10 kΩ / 10 kΩ monitor divider | Keys use addresses 1, 3 and 5 on each rail; MON is address 7. All others read ground. |
-| Bypass | 100 nF on rail A (K1–K3), 10 nF on rail B (K4–K6) | Datasheet value against a faster-rising rail |
-| Output capacitor | 100 pF on K2 and K5 only | Compare against bare neighbours |
+| Sensor rails | Two, each with an AO3401A, 4.7 Ω shunt and 10 kΩ / 10 kΩ monitor divider | Keys use addresses 1, 3 and 5 on each rail; MON is address 7. All others read ground. |
+| Bypass | 100 nF per sensor on both rails | Margin over TI's 10 nF recommendation; same build for both thicknesses |
+| Output capacitor | C11–C16 unpopulated; C17/C18 are fitted MON capacitors | TI warns against a capacitor directly on OUT |
 | Battery | JST S2B-PH-SM4-TB(LF)(SN), AO3401A Q3, S1 and a reverse-polarity LED on the raw battery side | Uses the module's own charger through C&K PCM12SMTR. D1 and R15 are the warning indicator and its 1 kΩ series resistor. |
-| Assembly | Bottom-side SMT; controller and switches fitted by hand | 42 fitted SMT placements. |
+| Assembly | Bottom-side SMT; controller and switches fitted by hand | 40 fitted SMT placements. |
 | Routing | Analog-to-control spacing and ground-return checks | See [coupon layout measurements](coupon/README.md#layout). Recheck noise and crosstalk on both thicknesses. |
 | Decorative silkscreen | Quadtree Truchet (pattern 03 in [silkscreen-patterns](../silkscreen-patterns/)) on both sides at 2× zoom, cut back 0.30 mm from pads, holes, courtyards and other marks | The owner asked for this pattern, zoomed in, on top and bottom. The zoom, the two crop windows and the clearances are the designer's picks. Cosmetic only; copper is unchanged. |
 
@@ -161,14 +152,14 @@ Stage 2, Rust firmware (embassy-nrf and embassy-usb): the proposed first slice i
 - USB HID keyboard at 1 kHz plus a vendor WebUSB interface. embassy-usb ships a `web_usb` class behind its `class-web-usb` feature ([docs.rs](https://docs.rs/embassy-usb/latest/embassy_usb/class/web_usb/index.html)).
 - A static web page talks to the board over WebUSB to read live key travel and set per-key actuation point, release point and rapid-trigger sensitivity. WebUSB works in Chromium-based browsers (Chrome, Edge) and not in Firefox or Safari.
 - Settings persist in internal flash, so they survive unplugging.
-- Per-key rest and bottom-out calibration, since magnets and sensor offsets vary.
+- Per-key rest and bottom-out calibration and signed travel along the measured direction. Use raw and MON-normalized readings in T1/T7; reject low or invalid rail samples before normalizing.
 - Busy-wait settle timing, so the mux delay is exact.
 
 ## Open questions
 
-- Package fit: confirm the TMR2617S-AAC SOT-23-3 outline against the Partial-Gauss land pattern. The datasheet shows a "Sensor Area" but the extracted text gave no dimensions.
-- Field and thickness: measure actual board thickness and compare rest, travel and bottomed readings in T1. This informs the final thickness and the 0.500 vs 0.75 choice.
-- Mux settling: use T3 to alternate two live keys at different levels and then a key and ground on each mux. Sweep a busy-wait delay. Repeat with and without the 100 pF output capacitor.
+- Package fit: check all six DBZ pin-1 orientations in the placement preview and inspect land wetting and switch clearance on the first article.
+- Field and thickness: measure actual board thickness and compare rest, travel, bottomed readings and clipping margin in T1. This informs the final thickness and sensor choice after D20.
+- Mux settling: use T3 to alternate two live keys at different levels and then a key and ground on each mux. Sweep a busy-wait delay. Leave the direct OUT capacitors empty.
 - Clone power rail: check the actual module's B+, VCC voltage and P0.13 behavior. The [genuine nice!nano v2 ZMK overlay](https://github.com/zmkfirmware/zmk/blob/main/app/boards/nicekeyboards/nice_nano/nice_nano_nrf52840_zmk_2_0_0.overlay) enables external power with a high on P0.13 (**drawing**). Use T7 to compare raw and rail-normalized readings across power sources.
 - Pulsed-power settling: T6 reads a key at stepped delays after power-on. Use the rail monitor or a scope to check rail voltage separately. Leave both rails on for the initial ZMK tests.
 - Sensor power switch part: the coupon uses an AO3401A P-MOSFET. Keep it or move to a load switch IC after the coupon shows the inrush and rise time.

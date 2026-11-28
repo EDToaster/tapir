@@ -18,8 +18,7 @@ def uid(name):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "tmr-half-coupon/" + name))
 
 
-# Rail A (keys 1-3) carries the datasheet 100 nF bypass capacitors.
-# Rail B (keys 4-6) carries 10 nF, to compare noise and pulsed-power rise time.
+# Both rails use 100 nF per key to comfortably clear TI's 10 nF minimum.
 KEYS = [dict(n=n, col=(n - 1) % 3, row=(n - 1) // 3, rail="AB"[(n - 1) // 3]) for n in range(1, 7)]
 
 # nice!nano v2 header, viewed from the top with the USB connector at the top
@@ -53,15 +52,14 @@ CONTROL = ("S0", "S1", "S2", "S3", "MUX_EN_N", "PWR_A_N", "PWR_B_N") + BATTERY
 R0603, C0603 = "R_0603_1608Metric", "C_0603_1608Metric"
 PARTS = {
     # value: (manufacturer part number, LCSC/JLCPCB code, JLC library class, description)
-    "TMR2617S-AAC-0.500-500": ("TMR2617S-AAC-0.500-500", "C55130211", "Extended", "MDT linear TMR sensor, SOT-23-3"),
+    "DRV5055A3QDBZR": ("DRV5055A3QDBZR", "C266128", "Extended", "TI linear Hall sensor, SOT-23 (DBZ)"),
     "CD74HC4067SM96": ("CD74HC4067SM96", "C98457", "Extended", "TI 16:1 analog multiplexer, SSOP-24"),
     "AO3401A": ("AO3401A", "C15127", "Basic", "P-channel MOSFET, SOT-23"),
     "100nF": ("CC0603KRX7R9BB104", "C14663", "Basic", "100 nF 50 V X7R 0603"),
-    "10nF": ("0603B103K500NT", "C57112", "Basic", "10 nF 50 V X7R 0603"),
     "100pF": ("CL10C101JB8NNNC", "C14858", "Basic", "100 pF 50 V C0G 0603"),
     "1uF": ("CL10A105KB8NNNC", "C15849", "Basic", "1 uF 50 V X5R 0603"),
     "0R": ("0603WAF0000T5E", "C21189", "Basic", "0 ohm 0603"),
-    "10R": ("0603WAF100JT5E", "C22859", "Basic", "10 ohm 1% 0603"),
+    "4R7": ("0603WAF470KT5E", "C23164", "Basic", "4.7 ohm 1% 0603"),
     "100R": ("0603WAF1000T5E", "C22775", "Basic", "100 ohm 1% 0603"),
     "1k": ("0603WAF1001T5E", "C21190", "Basic", "1 kohm 1% 0603"),
     "10k": ("0603WAF1002T5E", "C25804", "Basic", "10 kohm 1% 0603"),
@@ -96,11 +94,11 @@ def circuit():
     # One sensor cell per key.
     for k in KEYS:
         n, rail = k["n"], "VS_" + k["rail"]
-        add(f"U{n}", "TMR2617S-AAC-0.500-500", "SOT-23-3_TMR2617S",
-            {1: ("VCC", rail, "power_in"), 2: ("VOUT", f"OUT{n}", "output"), 3: ("GND", "GND", "power_in")})
-        two(f"C{n}", "100nF" if k["rail"] == "A" else "10nF", rail, "GND")
-        # Datasheet CL. Fitted on the middle key of each row only.
-        two(f"C{10 + n}", "100pF", f"OUT{n}", "GND", dnp=k["col"] != 1)
+        add(f"U{n}", "DRV5055A3QDBZR", "SOT-23-3_DBZ_Coupon",
+            {1: ("VCC", rail, "power_in"), 2: ("OUT", f"OUT{n}", "output"), 3: ("GND", "GND", "power_in")})
+        two(f"C{n}", "100nF", rail, "GND")
+        # Retain the pads for layout continuity. TI §7.1.3 requires series isolation for a shunt filter.
+        two(f"C{10 + n}", "100pF", f"OUT{n}", "GND", dnp=True)
 
     # One 16:1 multiplexer per rail. Channels 1, 3 and 5 are keys, channel 7 reads the
     # rail through a divider, every other channel is tied to ground.
@@ -120,7 +118,7 @@ def circuit():
             {1: ("G", "GATE_" + rail, "input"), 2: ("S", "VCC", "passive"), 3: ("D", "VSW_" + rail, "passive")})
         two(f"R{i}", "100R", f"PWR_{rail}_N", "GATE_" + rail)
         two(f"R{i + 2}", "100k", "GATE_" + rail, "GND")
-        two(f"R{i + 4}", "10R", "VSW_" + rail, "VS_" + rail)      # current-sense shunt
+        two(f"R{i + 4}", "4R7", "VSW_" + rail, "VS_" + rail)      # current-sense shunt
         two(f"R{i + 6}", "10k", "VS_" + rail, "MON_" + rail)      # rail monitor, upper
         two(f"R{i + 8}", "10k", "MON_" + rail, "GND")             # rail monitor, lower
         two(f"C{i + 16}", "100pF", "MON_" + rail, "GND")              # small, so the monitor follows the rail edge
