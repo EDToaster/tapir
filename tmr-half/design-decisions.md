@@ -53,7 +53,7 @@ Choices for this project:
 
 ## Hall substitution
 
-Proposed D20 followed the coupon's third review pass. Its separate independent review of `504b57d` returned "ready with conditions" with no blockers or major findings, four minor findings and seven nits.
+Proposed D20 followed the coupon's third review pass. Its separate independent review of `504b57d` returned "ready with conditions" with no blockers or major findings, four minor findings and seven nits. The independent recheck confirmed that fix round 1 (`a383325`) closed m1–m4, n1, n2 and n4–n6 and kept the "ready with conditions" verdict. N3 (first-article pad 3 inspection) and n7 (TMR and sensor-power wording) remain owner items.
 
 Use the exact A3 DBZ tape-and-reel part [DRV5055A3QDBZR](https://www.ti.com/product/DRV5055/part-details/DRV5055A3QDBZR), [JLCPCB C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) Extended or the same [LCSC C266128](https://www.lcsc.com/product-detail/Magnetic-Sensors_Texas-Instruments-DRV5055A3QDBZR_C266128.html) for hand fitting. It is single-source silicon even though the exact part is listed by multiple distributors. Confirm stock, assembly allowance and cost at release. Do not substitute a different gain, temperature-compensation variant or TO-92 part.
 
