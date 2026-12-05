@@ -107,7 +107,7 @@ def stroke(cx, cy, r, a, sweep, half):
             + run(r - half, cx, cy, b, -sweep) + run(half, cx + r * math.cos(a), cy + r * math.sin(a), a + math.pi, flip))
 
 
-def apply(board, origin, size):
+def apply(board, origin, size, *, optical_windows=()):
     """Add the trimmed pattern to both silkscreen layers. Call after every other silkscreen item exists."""
     import pcbnew as k
     assert size == (W, H, RADIUS), "silk_pattern.py and place_board.py disagree on the board outline"
@@ -132,6 +132,10 @@ def apply(board, origin, size):
     for name, arcs in data["arcs"].items():
         layer = {"F.SilkS": k.F_SilkS, "B.SilkS": k.B_SilkS}[name]
         rects, circles = keepouts(board, layer, origin); blocked = k.SHAPE_POLY_SET()
+        # A milled window is a board edge. Keep a little margin over the
+        # plotted 0.30 mm requirement, including at the rounded corners.
+        rects.extend((x-w/2-.40, y-h/2-.40, x+w/2+.40, y+h/2+.40)
+                     for x,y,w,h in optical_windows)
         for x0, y0, x1, y1 in rects:
             blocked.BooleanAdd(polygon(((x0, y0), (x1, y0), (x1, y1), (x0, y1))))
         for x, y, radius in circles:

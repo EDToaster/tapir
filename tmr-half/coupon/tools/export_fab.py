@@ -50,15 +50,15 @@ def make_gerbers():
             f.unlink()
     plots.mkdir(parents=True, exist_ok=True)
     run("pcb", "export", "gerbers", "--precision", "6", "--layers", LAYERS, "--subtract-soldermask", "-o", plots, pcb)
-    # Keep the canonical board and all other output layers intact. KiCad's DNP
-    # Fab-layer plotting options do not remove stencil openings.
+    # Keep canonical pads intact; the legacy JLC stencil excludes DNP and hand assembly.
+    stencil_refs = {c["ref"] for c in circuit()["components"] if c["fit"] == "jlc" and not c["dnp"]}
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as temp:
         copy = Path(temp) / pcb.name
         project = pcb.with_suffix(".kicad_pro")
         shutil.copy2(project, copy.with_suffix(".kicad_pro"))
         stencil = k.LoadBoard(str(pcb))
         for fp in stencil.GetFootprints():
-            if fp.IsDNP():
+            if fp.GetReference() not in stencil_refs:
                 for pad in fp.Pads():
                     layers = pad.GetLayerSet()
                     for layer in PASTE.values():
@@ -125,6 +125,7 @@ def native(board):
     truth["outline_bounds_mm"] = [k.ToMM(edge.GetX()), -k.ToMM(edge.GetBottom()),
                                   k.ToMM(edge.GetRight()), -k.ToMM(edge.GetY())]
     layer_ids = {k.F_SilkS: "F", k.B_SilkS: "B"}
+    stencil_refs = {c["ref"] for c in circuit()["components"] if c["fit"] == "jlc" and not c["dnp"]}
 
     def text(item):
         if (item.GetClass() in ("PCB_TEXT", "FP_TEXT", "PCB_FIELD") and item.GetLayer() in layer_ids
@@ -143,7 +144,7 @@ def native(board):
         for item in fp.GraphicalItems():
             text(item)
         for p in fp.Pads():
-            if not fp.IsDNP():
+            if fp.GetReference() in stencil_refs:
                 for key, layer in PASTE.items():
                     if p.IsOnLayer(layer):
                         truth["paste"][key].append(fp.GetReference())

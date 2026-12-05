@@ -1,10 +1,10 @@
 #!/bin/sh
 # Regenerate the coupon from tools/design.py and run every gate.
-#   tools/build.sh           rebuild using the checked-in routing (routing/tmr-coupon.ses)
-#   tools/build.sh reroute   also rerun FreeRouting first (needs FREEROUTING_JAR) and accept its result
+#   tools/build.sh  rebuild using the checked-in exact two-layer copper
 # Needs docker (kicad/kicad:10.0.8), python3, rsvg-convert, gerbonara 1.6.3 and Shapely 2 for readback
 # (CAM_PYTHON, default python3). Stops at the first failing step.
 set -eu
+[ "$#" -eq 0 ] || { echo "Usage: tools/build.sh (explicitly capture new routing before building)" >&2; exit 2; }
 here=$(cd "$(dirname "$0")/.." && pwd); cd "$here"
 k=tools/kicad.sh
 mkdir -p build reports docs routing
@@ -18,15 +18,11 @@ $k python3 tools/schematic.py
 $k kicad-cli sch erc --severity-all --exit-code-violations --format report -o reports/erc.rpt tmr-coupon.kicad_sch
 $k kicad-cli sch export netlist --format kicadxml -o build/netlist.xml tmr-coupon.kicad_sch
 python3 tools/check_schematic.py build/netlist.xml
+python3 tools/check_led_faults.py build/netlist.xml
 
 python3 tools/silk_pattern.py
 $k python3 tools/place_board.py
-if [ "${1:-}" = reroute ]; then
-  $k python3 tools/route_board.py dsn --route-ground --out2-guide
-  tools/freerouting.sh
-  cp build/route/tmr-coupon.ses routing/tmr-coupon.ses
-fi
-$k python3 tools/route_board.py ses
+$k python3 tools/frozen_copper.py
 
 $k kicad-cli pcb drc --schematic-parity --all-track-errors --severity-all --exit-code-violations \
   --format json -o reports/drc.json tmr-coupon.kicad_pcb

@@ -1,4 +1,5 @@
 {
+  "board_thickness_mm": 1.2,
   "closest_mount_centres_mm": [
     15.207,
     "K1",
@@ -10,7 +11,7 @@
     "S1"
   ],
   "courtyards": {
-    "B.Courtyard": 55,
+    "B.Courtyard": 83,
     "F.Courtyard": 13
   },
   "minimum_battery_track_widths_mm": {
@@ -21,15 +22,179 @@
   "missing_courtyards": [],
   "mux_bypass_pad_centres_mm": {
     "U7": {
-      "gnd_pad_centres_mm": 12.578,
-      "vcc_pad_centres_mm": 1.75
+      "gnd_pad_centres_mm": 9.475,
+      "vcc_pad_centres_mm": 2.481
     },
     "U8": {
-      "gnd_pad_centres_mm": 12.578,
-      "vcc_pad_centres_mm": 1.75
+      "gnd_pad_centres_mm": 9.475,
+      "vcc_pad_centres_mm": 2.481
     }
   },
   "pass": true,
+  "reverse_pixels": {
+    "D2": {
+      "bottom": true,
+      "key": 3,
+      "pad_centres_from_led_mm": {
+        "1": [
+          -2.8,
+          -0.76
+        ],
+        "2": [
+          -2.8,
+          0.76
+        ],
+        "3": [
+          2.8,
+          0.76
+        ],
+        "4": [
+          2.8,
+          -0.76
+        ]
+      },
+      "pass": true,
+      "switch_from_led_mm": [
+        0.0,
+        4.95
+      ]
+    },
+    "D3": {
+      "bottom": true,
+      "key": 2,
+      "pad_centres_from_led_mm": {
+        "1": [
+          -2.8,
+          -0.76
+        ],
+        "2": [
+          -2.8,
+          0.76
+        ],
+        "3": [
+          2.8,
+          0.76
+        ],
+        "4": [
+          2.8,
+          -0.76
+        ]
+      },
+      "pass": true,
+      "switch_from_led_mm": [
+        0.0,
+        4.95
+      ]
+    },
+    "D4": {
+      "bottom": true,
+      "key": 1,
+      "pad_centres_from_led_mm": {
+        "1": [
+          -2.8,
+          -0.76
+        ],
+        "2": [
+          -2.8,
+          0.76
+        ],
+        "3": [
+          2.8,
+          0.76
+        ],
+        "4": [
+          2.8,
+          -0.76
+        ]
+      },
+      "pass": true,
+      "switch_from_led_mm": [
+        0.0,
+        4.95
+      ]
+    },
+    "D5": {
+      "bottom": true,
+      "key": 4,
+      "pad_centres_from_led_mm": {
+        "1": [
+          2.8,
+          0.76
+        ],
+        "2": [
+          2.8,
+          -0.76
+        ],
+        "3": [
+          -2.8,
+          -0.76
+        ],
+        "4": [
+          -2.8,
+          0.76
+        ]
+      },
+      "pass": true,
+      "switch_from_led_mm": [
+        0.0,
+        4.95
+      ]
+    },
+    "D6": {
+      "bottom": true,
+      "key": 5,
+      "pad_centres_from_led_mm": {
+        "1": [
+          2.8,
+          0.76
+        ],
+        "2": [
+          2.8,
+          -0.76
+        ],
+        "3": [
+          -2.8,
+          -0.76
+        ],
+        "4": [
+          -2.8,
+          0.76
+        ]
+      },
+      "pass": true,
+      "switch_from_led_mm": [
+        0.0,
+        4.95
+      ]
+    },
+    "D7": {
+      "bottom": true,
+      "key": 6,
+      "pad_centres_from_led_mm": {
+        "1": [
+          2.8,
+          0.76
+        ],
+        "2": [
+          2.8,
+          -0.76
+        ],
+        "3": [
+          -2.8,
+          -0.76
+        ],
+        "4": [
+          -2.8,
+          0.76
+        ]
+      },
+      "pass": true,
+      "switch_from_led_mm": [
+        0.0,
+        4.95
+      ]
+    }
+  },
   "same_side_courtyard_overlaps_mm2": [],
   "sensor_land_to_centrehole_mm": {
     "U1.1": 0.3058,

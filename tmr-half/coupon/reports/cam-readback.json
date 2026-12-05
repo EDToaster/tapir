@@ -3,11 +3,11 @@
   "layers": {
     "F_Cu.gtl": {
       "function": "Copper,L1,Top",
-      "objects": 288
+      "objects": 461
     },
     "B_Cu.gbl": {
       "function": "Copper,L2,Bot",
-      "objects": 870,
+      "objects": 1026,
       "fiducials": [
         "FID1",
         "FID2",
@@ -20,7 +20,7 @@
     },
     "B_Mask.gbs": {
       "function": "Soldermask,Bot",
-      "objects": 219,
+      "objects": 288,
       "fiducials": [
         "FID1",
         "FID2",
@@ -33,7 +33,7 @@
     },
     "B_Silkscreen.gbo": {
       "function": "Legend,Bot",
-      "objects": 1543
+      "objects": 1667
     },
     "F_Paste.gtp": {
       "function": "Paste,Top",
@@ -47,12 +47,12 @@
     },
     "Edge_Cuts.gm1": {
       "function": "Profile,NP",
-      "objects": 8
+      "objects": 56
     }
   },
   "drills": {
     "PTH": {
-      "hits": 168,
+      "hits": 256,
       "max_error_mm": 0.0005
     },
     "NPTH": {
@@ -62,19 +62,19 @@
   },
   "copper_lands": {
     "F_Cu": 36,
-    "B_Cu": 195
+    "B_Cu": 264
   },
   "copper_to_outline_centreline_mm": {
     "F_Cu": {
       "pad": 3.11,
-      "via": 0.535,
-      "track": 2.5483,
+      "via": 0.3923,
+      "track": 0.3452,
       "pour": 0.4
     },
     "B_Cu": {
-      "pad": 0.435,
-      "via": 0.535,
-      "track": 0.5273,
+      "pad": 0.35,
+      "via": 0.3923,
+      "track": 0.3569,
       "pour": 0.4
     }
   },
@@ -88,6 +88,44 @@
     92.05,
     50.05
   ],
-  "outline_single_closed_loop": true,
+  "outline_closed_loops": 7,
+  "optical_window_bounds_mm": [
+    [
+      111.6,
+      -129.725,
+      115.4,
+      -126.475
+    ],
+    [
+      111.6,
+      -110.675,
+      115.4,
+      -107.425
+    ],
+    [
+      130.65,
+      -129.725,
+      134.45,
+      -126.475
+    ],
+    [
+      130.65,
+      -110.675,
+      134.45,
+      -107.425
+    ],
+    [
+      149.7,
+      -129.725,
+      153.5,
+      -126.475
+    ],
+    [
+      149.7,
+      -110.675,
+      153.5,
+      -107.425
+    ]
+  ],
   "pass": true
 }

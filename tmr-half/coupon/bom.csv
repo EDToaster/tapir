@@ -1,24 +1,52 @@
-Refs,Qty,Value,Part number,Manufacturer,Footprint,LCSC,JLC class,Fit,Notes,Listing
-"C1,C2,C3,C4,C5,C6,C7,C8",8,100nF,CC0603KRX7R9BB104,YAGEO,C_0603_1608Metric,C14663,Basic,JLCPCB assembly,100 nF 50 V X7R 0603,https://www.lcsc.com/product-detail/C14663.html
-C9,1,1uF,CL10A105KB8NNNC,Samsung Electro-Mechanics,C_0603_1608Metric,C15849,Basic,JLCPCB assembly,1 uF 50 V X5R 0603,https://www.lcsc.com/product-detail/C15849.html
-"C17,C18",2,100pF,CL10C101JB8NNNC,Samsung Electro-Mechanics,C_0603_1608Metric,C14858,Basic,JLCPCB assembly,100 pF 50 V C0G 0603,https://www.lcsc.com/product-detail/C14858.html
-D1,1,KT-0603R,KT-0603R,Hubei KENTO,LED_KENTO_KT-0603R,C2286,Basic,JLCPCB assembly,"KENTO red reverse-battery LED, 0603",https://www.lcsc.com/product-detail/C2286.html
-J1,1,S2B-PH-SM4-TB,S2B-PH-SM4-TB(LF)(SN),JST,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C295747,Extended,JLCPCB assembly,JST PH 2-pin side-entry battery connector,https://www.lcsc.com/product-detail/C295747.html
-"Q1,Q2,Q3",3,AO3401A,AO3401A,Alpha & Omega,SOT-23,C15127,Basic,JLCPCB assembly,"P-channel MOSFET, SOT-23",https://www.lcsc.com/product-detail/C15127.html
-"R1,R2",2,100R,0603WAF1000T5E,UNI-ROYAL,R_0603_1608Metric,C22775,Basic,JLCPCB assembly,100 ohm 1% 0603,https://www.lcsc.com/product-detail/C22775.html
-"R3,R4,R14",3,100k,0603WAF1003T5E,UNI-ROYAL,R_0603_1608Metric,C25803,Basic,JLCPCB assembly,100 kohm 1% 0603,https://www.lcsc.com/product-detail/C25803.html
-"R5,R6",2,4R7,0603WAF470KT5E,UNI-ROYAL,R_0603_1608Metric,C23164,Basic,JLCPCB assembly,4.7 ohm 1% 0603,https://www.lcsc.com/product-detail/C23164.html
-"R7,R8,R9,R10,R13",5,10k,0603WAF1002T5E,UNI-ROYAL,R_0603_1608Metric,C25804,Basic,JLCPCB assembly,10 kohm 1% 0603,https://www.lcsc.com/product-detail/C25804.html
-"R11,R12",2,0R,0603WAF0000T5E,UNI-ROYAL,R_0603_1608Metric,C21189,Basic,JLCPCB assembly,0 ohm 0603,https://www.lcsc.com/product-detail/C21189.html
-R15,1,1k,0603WAF1001T5E,UNI-ROYAL,R_0603_1608Metric,C21190,Basic,JLCPCB assembly,1 kohm 1% 0603,https://www.lcsc.com/product-detail/C21190.html
-S1,1,PCM12SMTR,PCM12SMTR,C&K,SW_SPDT_CK_PCM12SMTR,C221841,Extended,JLCPCB assembly,"C&K SPDT slide switch, side actuated, 0.3 A 6 V DC",https://www.lcsc.com/product-detail/C221841.html
-"U1,U2,U3,U4,U5,U6",6,DRV5055A3QDBZR,DRV5055A3QDBZR,Texas Instruments,SOT-23-3_DBZ_Coupon,C266128,Extended,JLCPCB assembly,"TI linear Hall sensor, SOT-23 (DBZ)",https://www.lcsc.com/product-detail/C266128.html
-"U7,U8",2,CD74HC4067SM96,CD74HC4067SM96,Texas Instruments,SSOP-24_5.3x8.2mm_P0.65mm,C98457,Extended,JLCPCB assembly,"TI 16:1 analog multiplexer, SSOP-24",https://www.lcsc.com/product-detail/C98457.html
-"C11,C12,C13,C14,C15,C16",6,100pF,,,C_0603_1608Metric,,,Not fitted (DNP),100 pF 50 V C0G 0603,
-"C19,C20",2,1nF,,,C_0603_1608Metric,,,Not fitted (DNP),"Optional ADC input capacitor, not fitted",
-A1,1,nRF52840 Pro Micro-format controller,nice!nano v2 or pin-compatible clone,owner supplied,,,,Hand-fitted,"Hand-solder on the top side, chip side up, USB at the board edge. Sockets are fine.",
-SW1-SW6,6,Low-profile magnetic switch,Gateron Low Profile Magnetic Jade Pro (KS-33D),Gateron,,,,Hand-fitted,Sold in packs of 70 or 90. Press-fit into the board holes; nothing is soldered.,https://nuphy.com/products/gateron-low-profile-magnetic-jade-pro-switches
-,6,Keycap,"Low-profile MX-stem keycap, 1u",any,,,,Hand-fitted,Optional for the measurements.,
-BT1,1,1-cell LiPo with JST-PH plug,Adafruit 1578 (3.7 V 500 mAh),Adafruit,,,,Hand-fitted,Optional. Check plug polarity against the board silk with a meter first.,https://www.adafruit.com/product/1578
-H1-H4,4,"M2 standoff, 8 mm or taller, with screws",,any,,,,Hand-fitted,Use brass or nylon near the magnets.,
-J3,1,"1x10 pin header, 2.54 mm",,any,,,,Hand-fitted,"Optional, for a logic analyser or scope.",
+Refs,Qty,Value,Part number,Manufacturer,Footprint,LCSC,JLC class,Fit,Notes,Listing,DigiKey
+"C1,C2,C3,C4,C5,C6,C7,C8",8,100nF,CC0603KRX7R9BB104,YAGEO,C_0603_1608Metric,C14663,Basic,JLCPCB assembly,100 nF 50 V X7R 0603,https://www.lcsc.com/product-detail/C14663.html,
+C9,1,1uF,CL10A105KB8NNNC,Samsung Electro-Mechanics,C_0603_1608Metric,C15849,Basic,JLCPCB assembly,1 uF 50 V X5R 0603,https://www.lcsc.com/product-detail/C15849.html,
+"C17,C18",2,100pF,CL10C101JB8NNNC,Samsung Electro-Mechanics,C_0603_1608Metric,C14858,Basic,JLCPCB assembly,100 pF 50 V C0G 0603,https://www.lcsc.com/product-detail/C14858.html,
+D1,1,KT-0603R,KT-0603R,Hubei KENTO,LED_KENTO_KT-0603R,C2286,Basic,JLCPCB assembly,"KENTO red reverse-battery LED, 0603",https://www.lcsc.com/product-detail/C2286.html,
+J1,1,S2B-PH-SM4-TB,S2B-PH-SM4-TB(LF)(SN),JST,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C295747,Extended,JLCPCB assembly,JST PH 2-pin side-entry battery connector,https://www.lcsc.com/product-detail/C295747.html,
+"Q1,Q2,Q3",3,AO3401A,AO3401A,Alpha & Omega,SOT-23,C15127,Basic,JLCPCB assembly,"P-channel MOSFET, SOT-23",https://www.lcsc.com/product-detail/C15127.html,
+"R1,R2",2,100R,0603WAF1000T5E,UNI-ROYAL,R_0603_1608Metric,C22775,Basic,JLCPCB assembly,100 ohm 1% 0603,https://www.lcsc.com/product-detail/C22775.html,
+"R3,R4,R14",3,100k,0603WAF1003T5E,UNI-ROYAL,R_0603_1608Metric,C25803,Basic,JLCPCB assembly,100 kohm 1% 0603,https://www.lcsc.com/product-detail/C25803.html,
+"R5,R6",2,4R7,0603WAF470KT5E,UNI-ROYAL,R_0603_1608Metric,C23164,Basic,JLCPCB assembly,4.7 ohm 1% 0603,https://www.lcsc.com/product-detail/C23164.html,
+"R7,R8,R9,R10,R13",5,10k,0603WAF1002T5E,UNI-ROYAL,R_0603_1608Metric,C25804,Basic,JLCPCB assembly,10 kohm 1% 0603,https://www.lcsc.com/product-detail/C25804.html,
+"R11,R12",2,0R,0603WAF0000T5E,UNI-ROYAL,R_0603_1608Metric,C21189,Basic,JLCPCB assembly,0 ohm 0603,https://www.lcsc.com/product-detail/C21189.html,
+R15,1,1k,0603WAF1001T5E,UNI-ROYAL,R_0603_1608Metric,C21190,Basic,JLCPCB assembly,1 kohm 1% 0603,https://www.lcsc.com/product-detail/C21190.html,
+S1,1,PCM12SMTR,PCM12SMTR,C&K,SW_SPDT_CK_PCM12SMTR,C221841,Extended,JLCPCB assembly,"C&K SPDT slide switch, side actuated, 0.3 A 6 V DC",https://www.lcsc.com/product-detail/C221841.html,
+"U1,U2,U3,U4,U5,U6",6,DRV5055A3QDBZR,DRV5055A3QDBZR,Texas Instruments,SOT-23-3_DBZ_Coupon,C266128,Extended,JLCPCB assembly,"TI linear Hall sensor, SOT-23 (DBZ)",https://www.lcsc.com/product-detail/C266128.html,
+"U7,U8",2,CD74HC4067SM96,CD74HC4067SM96,Texas Instruments,SSOP-24_5.3x8.2mm_P0.65mm,C98457,Extended,JLCPCB assembly,"TI 16:1 analog multiplexer, SSOP-24",https://www.lcsc.com/product-detail/C98457.html,
+"C11,C12,C13,C14,C15,C16",6,100pF,,,C_0603_1608Metric,,,Not fitted (DNP),100 pF 50 V C0G 0603,,
+"C19,C20",2,1nF,,,C_0603_1608Metric,,,Not fitted (DNP),"Optional ADC input capacitor, not fitted",,
+A1,1,nRF52840 Pro Micro-format controller,nice!nano v2 or pin-compatible clone,owner supplied,,,,Hand-fitted,"Hand-solder on the top side, chip side up, USB at the board edge. Sockets are fine.",,
+SW1-SW6,6,Low-profile magnetic switch,Gateron Low Profile Magnetic Jade Pro (KS-33D),Gateron,,,,Hand-fitted,Sold in packs of 70 or 90. Press-fit into the board holes; nothing is soldered.,https://nuphy.com/products/gateron-low-profile-magnetic-jade-pro-switches,
+,6,Keycap,"Low-profile MX-stem keycap, 1u",any,,,,Hand-fitted,Optional for the measurements.,,
+BT1,1,1-cell LiPo with JST-PH plug,Adafruit 1578 (3.7 V 500 mAh),Adafruit,,,,Hand-fitted,Optional. Check plug polarity against the board silk with a meter first.,https://www.adafruit.com/product/1578,
+H1-H4,4,"M2 standoff, 8 mm or taller, with screws",,any,,,,Hand-fitted,Use brass or nylon near the magnets.,,
+J3,1,"1x10 pin header, 2.54 mm",,any,,,,Hand-fitted,"Optional, for a logic analyser or scope.",,
+Q4,1,AO3401A,AO3401A,Alpha & Omega Semiconductor,SOT-23,,,Hand-fitted ARGB,Normally off high-side switch for lighting only,https://www.digikey.ca/en/products/detail/alpha-omega-semiconductor-inc/AO3401A/1855773,785-1001-1-ND
+R16,1,100k,RC0603FR-07100KL,YAGEO,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-07100KL/726889,311-100KHRCT-ND
+R17,1,10k,RC0603FR-0710KL,YAGEO,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-0710KL/726880,311-10.0KHRCT-ND
+R18,1,1R,RC0805FR-071RL,YAGEO,R_0805_2012Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/RC0805FR-071RL/727443,311-1.00CRCT-ND
+R19,1,10k,RC0603FR-0710KL,YAGEO,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-0710KL/726880,311-10.0KHRCT-ND
+R20,1,10k,RC0603FR-0710KL,YAGEO,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-0710KL/726880,311-10.0KHRCT-ND
+C21,1,10uF,CL21A106KACLRNC,Samsung Electro-Mechanics,C_0805_2012Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/samsung-electro-mechanics/CL21A106KACLRNC/3888055,1276-2397-1-ND
+C22,1,1uF,CC0603KRX7R8BB105,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB105/5195210,311-1802-1-ND
+C23,1,47uF,GRM31CR61A476KE15L,Murata Electronics,C_1206_3216Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/murata-electronics/GRM31CR61A476KE15L/4359666,490-9673-1-ND
+C24,1,47uF,GRM31CR61A476KE15L,Murata Electronics,C_1206_3216Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/murata-electronics/GRM31CR61A476KE15L/4359666,490-9673-1-ND
+D2,1,SK6812MINI-E,4960,Adafruit Industries,RGB_SK6812MINI_E_Reverse,,,Hand-fitted ARGB,"K3, chain position 1; Adafruit 4960 10-pack",https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,1528-4960-ND
+R23,1,470R,ERJ-3EKF4700V,Panasonic Industry,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,P470HCT-ND
+C25,1,100nF,CC0603KRX7R8BB104,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB104/2103079,311-1341-1-ND
+D3,1,SK6812MINI-E,4960,Adafruit Industries,RGB_SK6812MINI_E_Reverse,,,Hand-fitted ARGB,"K2, chain position 2; Adafruit 4960 10-pack",https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,1528-4960-ND
+R24,1,470R,ERJ-3EKF4700V,Panasonic Industry,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,P470HCT-ND
+C26,1,100nF,CC0603KRX7R8BB104,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB104/2103079,311-1341-1-ND
+D4,1,SK6812MINI-E,4960,Adafruit Industries,RGB_SK6812MINI_E_Reverse,,,Hand-fitted ARGB,"K1, chain position 3; Adafruit 4960 10-pack",https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,1528-4960-ND
+R25,1,470R,ERJ-3EKF4700V,Panasonic Industry,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,P470HCT-ND
+C27,1,100nF,CC0603KRX7R8BB104,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB104/2103079,311-1341-1-ND
+D5,1,SK6812MINI-E,4960,Adafruit Industries,RGB_SK6812MINI_E_Reverse,,,Hand-fitted ARGB,"K4, chain position 4; Adafruit 4960 10-pack",https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,1528-4960-ND
+R26,1,470R,ERJ-3EKF4700V,Panasonic Industry,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,P470HCT-ND
+C28,1,100nF,CC0603KRX7R8BB104,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB104/2103079,311-1341-1-ND
+D6,1,SK6812MINI-E,4960,Adafruit Industries,RGB_SK6812MINI_E_Reverse,,,Hand-fitted ARGB,"K5, chain position 5; Adafruit 4960 10-pack",https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,1528-4960-ND
+R27,1,470R,ERJ-3EKF4700V,Panasonic Industry,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,P470HCT-ND
+C29,1,100nF,CC0603KRX7R8BB104,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB104/2103079,311-1341-1-ND
+D7,1,SK6812MINI-E,4960,Adafruit Industries,RGB_SK6812MINI_E_Reverse,,,Hand-fitted ARGB,"K6, chain position 6; Adafruit 4960 10-pack",https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,1528-4960-ND
+R28,1,470R,ERJ-3EKF4700V,Panasonic Industry,R_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,P470HCT-ND
+C30,1,100nF,CC0603KRX7R8BB104,YAGEO,C_0603_1608Metric,,,Hand-fitted ARGB,,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB104/2103079,311-1341-1-ND

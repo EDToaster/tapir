@@ -11,5 +11,5 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
   java -Djava.awt.headless=true -Xmx1500m -jar /freerouting.jar -de tmr-coupon.dsn -do tmr-coupon.ses -da \
   --gui.enabled=false --api_server.enabled=false --user_data_path=/work/settings \
   --router.fanout.enabled=false --router.strict_drc=true --router.autorouter.max_passes="${PASSES:-30}" \
-  --router.optimizer.enabled=true -mt 1 -is sequential
+  --router.optimizer.enabled="${OPTIMIZE:-false}" -mt 1 -is sequential
 test -s "$work/tmr-coupon.ses"

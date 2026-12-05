@@ -11,8 +11,8 @@
 (property "Description" "nRF52840 Pro Micro-format controller, owner supplied" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
  (symbol "nice_nano_v2_0_1" (rectangle (start -15.24 23.495) (end 15.24 -22.225) (stroke (width 0.254) (type default)) (fill (type background))))
  (symbol "nice_nano_v2_1_1"
-  (pin bidirectional line (at -17.78 21.59 0) (length 2.54) (name "P0.06" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
-  (pin bidirectional line (at -17.78 17.78 0) (length 2.54) (name "P0.08" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin output line (at -17.78 21.59 0) (length 2.54) (name "P0.06" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at -17.78 17.78 0) (length 2.54) (name "P0.08" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
   (pin power_in line (at -17.78 13.97 0) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))
   (pin power_in line (at -17.78 10.16 0) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
   (pin bidirectional line (at -17.78 6.35 0) (length 2.54) (name "P0.17" (effects (font (size 1.05 1.05)))) (number "5" (effects (font (size 0.95 0.95)))))
@@ -353,4 +353,231 @@
  (symbol "Reverse_Battery_LED_0_1" (rectangle (start -6.35 1.905) (end 6.35 -1.905) (stroke (width 0.254) (type default)) (fill (type background))))
  (symbol "Reverse_Battery_LED_1_1"
   (pin passive line (at -8.89 0 0) (length 2.54) (name "K" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
-  (pin passive line (at 8.89 0 180) (length 2.54) (name "A" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95))))))))
+  (pin passive line (at 8.89 0 180) (length 2.54) (name "A" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))))
+(symbol "AO3401A_34c426"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "Q" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "AO3401A" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:SOT-23" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Normally off high-side switch for lighting only" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "AO3401A_34c426_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "AO3401A_34c426_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "G" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 11.43 1.27 180) (length 2.54) (name "S" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 11.43 -1.27 180) (length 2.54) (name "D" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))))
+(symbol "R_0603_e6700c"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "R" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "100k" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:R_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "R_0603_e6700c_0_1" (rectangle (start -2.54 -0.9525) (end 2.54 0.9525) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "R_0603_e6700c_1_1"
+  (pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "R_0603_3f0c3e"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "R" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "10k" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:R_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "R_0603_3f0c3e_0_1" (rectangle (start -2.54 -0.9525) (end 2.54 0.9525) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "R_0603_3f0c3e_1_1"
+  (pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "R_0603_2aa2b3"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "R" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1R" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:R_0805_2012Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "R_0603_2aa2b3_0_1" (rectangle (start -2.54 -0.9525) (end 2.54 0.9525) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "R_0603_2aa2b3_1_1"
+  (pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "C_0603_1f6478"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "C" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "10uF" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:C_0805_2012Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "C_0603_1f6478_0_1" (polyline (pts (xy -0.3937 -1.397) (xy -0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none)))
+(polyline (pts (xy 0.3937 -1.397) (xy 0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "C_0603_1f6478_1_1"
+  (pin passive line (at -5.08 0 0) (length 4.6863) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 4.6863) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "C_0603_ebd857"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "C" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1uF" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:C_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "C_0603_ebd857_0_1" (polyline (pts (xy -0.3937 -1.397) (xy -0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none)))
+(polyline (pts (xy 0.3937 -1.397) (xy 0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "C_0603_ebd857_1_1"
+  (pin passive line (at -5.08 0 0) (length 4.6863) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 4.6863) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "C_0603_a727c6"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "C" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "47uF" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:C_1206_3216Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "C_0603_a727c6_0_1" (polyline (pts (xy -0.3937 -1.397) (xy -0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none)))
+(polyline (pts (xy 0.3937 -1.397) (xy 0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "C_0603_a727c6_1_1"
+  (pin passive line (at -5.08 0 0) (length 4.6863) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 4.6863) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "SK6812MINI-E"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "D" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "SK6812MINI-E" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:RGB_SK6812MINI_E_Reverse" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "K3, chain position 1; Adafruit 4960 10-pack" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "SK6812MINI-E_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "SK6812MINI-E_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "DIN" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at -11.43 -1.27 0) (length 2.54) (name "VDD" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at 11.43 1.27 180) (length 2.54) (name "DOUT" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at 11.43 -1.27 180) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))))
+(symbol "R_0603_b232f5"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "R" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "470R" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:R_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "R_0603_b232f5_0_1" (rectangle (start -2.54 -0.9525) (end 2.54 0.9525) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "R_0603_b232f5_1_1"
+  (pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "C_0603_9b8912"
+
+ (pin_names (offset 0.75) (hide yes))
+ (pin_numbers (hide yes))
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "C" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "100nF" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:C_0603_1608Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "C_0603_9b8912_0_1" (polyline (pts (xy -0.3937 -1.397) (xy -0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none)))
+(polyline (pts (xy 0.3937 -1.397) (xy 0.3937 1.397)) (stroke (width 0.254) (type default)) (fill (type none))))
+ (symbol "C_0603_9b8912_1_1"
+  (pin passive line (at -5.08 0 0) (length 4.6863) (name "1" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin passive line (at 5.08 0 180) (length 4.6863) (name "2" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))))
+(symbol "SK6812MINI-E_ef9a0d"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "D" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "SK6812MINI-E" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:RGB_SK6812MINI_E_Reverse" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "K2, chain position 2; Adafruit 4960 10-pack" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "SK6812MINI-E_ef9a0d_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "SK6812MINI-E_ef9a0d_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "DIN" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at -11.43 -1.27 0) (length 2.54) (name "VDD" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at 11.43 1.27 180) (length 2.54) (name "DOUT" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at 11.43 -1.27 180) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))))
+(symbol "SK6812MINI-E_47186f"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "D" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "SK6812MINI-E" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:RGB_SK6812MINI_E_Reverse" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "K1, chain position 3; Adafruit 4960 10-pack" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "SK6812MINI-E_47186f_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "SK6812MINI-E_47186f_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "DIN" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at -11.43 -1.27 0) (length 2.54) (name "VDD" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at 11.43 1.27 180) (length 2.54) (name "DOUT" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at 11.43 -1.27 180) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))))
+(symbol "SK6812MINI-E_29fe61"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "D" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "SK6812MINI-E" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:RGB_SK6812MINI_E_Reverse" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "K4, chain position 4; Adafruit 4960 10-pack" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "SK6812MINI-E_29fe61_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "SK6812MINI-E_29fe61_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "DIN" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at -11.43 -1.27 0) (length 2.54) (name "VDD" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at 11.43 1.27 180) (length 2.54) (name "DOUT" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at 11.43 -1.27 180) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))))
+(symbol "SK6812MINI-E_fc56dd"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "D" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "SK6812MINI-E" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:RGB_SK6812MINI_E_Reverse" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "K5, chain position 5; Adafruit 4960 10-pack" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "SK6812MINI-E_fc56dd_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "SK6812MINI-E_fc56dd_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "DIN" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at -11.43 -1.27 0) (length 2.54) (name "VDD" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at 11.43 1.27 180) (length 2.54) (name "DOUT" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at 11.43 -1.27 180) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95)))))))
+(symbol "SK6812MINI-E_000eff"
+
+ (pin_names (offset 0.75))
+
+ (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "D" (at 0 -5.588 0) (effects (font (size 1.27 1.27))))
+(property "Value" "SK6812MINI-E" (at 0 -8.128 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "TmrHalf:RGB_SK6812MINI_E_Reverse" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "K6, chain position 6; Adafruit 4960 10-pack" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "SK6812MINI-E_000eff_0_1" (rectangle (start -8.89 3.175) (end 8.89 -3.175) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "SK6812MINI-E_000eff_1_1"
+  (pin input line (at -11.43 1.27 0) (length 2.54) (name "DIN" (effects (font (size 1.05 1.05)))) (number "4" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at -11.43 -1.27 0) (length 2.54) (name "VDD" (effects (font (size 1.05 1.05)))) (number "1" (effects (font (size 0.95 0.95)))))
+  (pin output line (at 11.43 1.27 180) (length 2.54) (name "DOUT" (effects (font (size 1.05 1.05)))) (number "2" (effects (font (size 0.95 0.95)))))
+  (pin power_in line (at 11.43 -1.27 180) (length 2.54) (name "GND" (effects (font (size 1.05 1.05)))) (number "3" (effects (font (size 0.95 0.95))))))))

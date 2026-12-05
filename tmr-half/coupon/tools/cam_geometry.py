@@ -22,9 +22,14 @@ def outline_polygon(gerber):
     if not segments or any(n != 2 for n in endpoints.values()):
         raise ValueError("Gerber outline is not closed or branches")
     polygons = list(polygonize(LineString(p) for p in segments))
-    if len(polygons) != 1 or not polygons[0].is_valid or polygons[0].interiors:
-        raise ValueError("Gerber outline is not a single simple exterior loop")
-    return polygons[0]
+    if not polygons or any(not p.is_valid for p in polygons):
+        raise ValueError("Gerber outline contains an invalid polygon")
+    board = max(polygons, key=lambda p: p.area)
+    if len(board.interiors) != len(polygons) - 1 or any(
+        p.interiors or not any(p.exterior.equals(r) for r in board.interiors) for p in polygons if p is not board
+    ):
+        raise ValueError("Gerber outline has a detached profile or nested islands")
+    return board
 
 
 def copper_shape(object_):

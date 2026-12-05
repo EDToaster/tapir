@@ -47,9 +47,15 @@ def main():
     rows.sort(key=lambda r: (r[8] != "JLCPCB assembly", num(r[0].split(",")[0])))
     for refs, qty, value, mpn, maker, link, note in HAND:
         rows.append([refs, qty, value, mpn, maker, "", "", "", "Hand-fitted", note, link])
+    for row in rows:
+        row.append("")
+    for c in parts:
+        if c["fit"] == "led-hand":
+            rows.append([c["ref"], 1, c["value"], c["mpn"], c["manufacturer"], c["footprint"].split(":")[1],
+                         "", "", "Hand-fitted ARGB", c["description"], c["listing"], c["digikey"]])
     with (ROOT / "bom.csv").open("w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["Refs", "Qty", "Value", "Part number", "Manufacturer", "Footprint", "LCSC", "JLC class", "Fit", "Notes", "Listing"])
+        w.writerow(["Refs", "Qty", "Value", "Part number", "Manufacturer", "Footprint", "LCSC", "JLC class", "Fit", "Notes", "Listing", "DigiKey"])
         w.writerows(rows)
     fitted = sum(r[1] for r in rows if r[8] == "JLCPCB assembly")
     print(f"bom.csv: {len(rows)} lines, {fitted} parts assembled by JLCPCB")

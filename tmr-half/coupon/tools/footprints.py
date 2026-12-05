@@ -24,6 +24,7 @@ COPIES = {
     "SOT-23": "Package_TO_SOT_SMD", "SSOP-24_5.3x8.2mm_P0.65mm": "Package_SO",
     "R_0603_1608Metric": "Resistor_SMD", "C_0603_1608Metric": "Capacitor_SMD",
     "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": "Connector_JST",
+    "C_0805_2012Metric": "Capacitor_SMD", "C_1206_3216Metric": "Capacitor_SMD", "R_0805_2012Metric": "Resistor_SMD",
 }
 SILK_W = 0.15       # JLCPCB minimum silkscreen stroke
 
@@ -150,6 +151,19 @@ def reverse_led():
     return s + END
 
 
+def rgb():
+    # OPSCO rev 02 p.4, optical-face view: 1/2 left, 4/3 right.
+    # Component side sees the back; the board's TOP_BOTTOM flip restores optical view.
+    s = header("RGB_SK6812MINI_E_Reverse", "Adafruit 4960 OPSCO SK6812MINI-E reverse mount", "smd")
+    for pin, x, y in ((1, -2.80, .76), (2, -2.80, -.76), (3, 2.80, -.76), (4, 2.80, .76)):
+        s += smd(pin, x, y, 1.10, .85)
+    s += rect(-1.6, -1.4, 1.6, 1.4, "F.Fab")
+    s += rect(-3.52, -1.58, 3.52, 1.58, "F.CrtYd", .05)
+    # Mark ground at the chamfer side, outside the land and routed body opening.
+    s += line((2.38, -1.50), (3.15, -1.50), "F.SilkS")
+    return s + END
+
+
 def controller():
     # Origin at the centre of the 2 x 12 pad field. Pad 1 is top-left with the USB
     # connector at -Y, pads 13-24 run up the right column. The outline is the
@@ -196,7 +210,8 @@ def make():
         (OUT / f"{name}.kicad_mod").write_text((STOCK / f"{family}.pretty" / f"{name}.kicad_mod").read_text())
     own = {"SW_Gateron_LP_Magnetic_KS-33D": switch(), "SOT-23-3_DBZ_Coupon": sensor(),
            "SW_SPDT_CK_PCM12SMTR": slide_switch(), "Fiducial_1mm_Mask2mm": fiducial(), "LED_KENTO_KT-0603R": reverse_led(),
-           "ProMicro_nRF52840_THT": controller(), "MountingHole_M2_NPTH": mount(), **dict(pins(n) for n in (2, 10))}
+           "ProMicro_nRF52840_THT": controller(), "MountingHole_M2_NPTH": mount(), **dict(pins(n) for n in (2, 10)),
+           "RGB_SK6812MINI_E_Reverse": rgb()}
     for name, body in own.items():
         (OUT / f"{name}.kicad_mod").write_text(body)
     print(f"{OUT.name}: {len(COPIES)} stock, {len(own)} own footprints")

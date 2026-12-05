@@ -7,9 +7,9 @@
    "nearest_board_edge_mm": 0.625
   },
   "B.Silkscreen": {
-   "areas": 24,
-   "ink_mm2": 388.9,
-   "nearest_pad_hole_or_mark_mm": 0.299,
+   "areas": 20,
+   "ink_mm2": 287.6,
+   "nearest_pad_hole_or_mark_mm": 0.298,
    "nearest_board_edge_mm": 0.625
   }
  },

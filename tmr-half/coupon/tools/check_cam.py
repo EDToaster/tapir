@@ -30,6 +30,12 @@ if found != want:
     sys.exit(f"unexpected file set: {sorted(found ^ want)}")
 profile = GerberFile.open(plots / f"{STEM}-Edge_Cuts.gm1")
 outline = outline_polygon(profile)
+# Independent optical-window coordinates in remote CAM convention, not a CAD export.
+windows = sorted(tuple(round(v, 3) for v in hole.bounds) for hole in outline.interiors)
+expected_windows = sorted(tuple(round(v, 3) for v in (x-1.9, y-1.625, x+1.9, y+1.625))
+                          for x in (113.5, 132.55, 151.6) for y in (-109.05, -128.10))
+if windows != expected_windows:
+    sys.exit(f"Gerber optical windows differ from the six expected loops: {windows}")
 # Both KiCad's bounding box and Gerber's include the drawn line width.
 # All clearance measurements instead use its routed centreline.
 plotted_bounds = [v for corner in profile.bounding_box("mm") for v in corner]
@@ -65,7 +71,8 @@ for suffix, ident in layers.items():
     if key == "Edge_Cuts":
         (x1, y1), (x2, y2) = g.bounding_box("mm")
         out["outline_mm_including_line_width"] = [round(x2-x1, 3), round(y2-y1, 3)]
-        out["outline_single_closed_loop"] = True
+        out["outline_closed_loops"] = 1 + len(windows)
+        out["optical_window_bounds_mm"] = windows
 
     if key in ("F_Cu", "B_Cu"):
         distances = {}

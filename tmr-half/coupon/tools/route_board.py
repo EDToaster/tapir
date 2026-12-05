@@ -1,12 +1,12 @@
 #!/usr/bin/python3
-"""Route the placed coupon with FreeRouting, then add ground fills.
+"""Explore new routes with FreeRouting. The normal build uses frozen_copper.py.
 
   route_board.py dsn    export build/route/tmr-coupon.dsn from the placed board
-  route_board.py ses    import routing/tmr-coupon.ses, restore class widths, fill GND, save the board
+  route_board.py ses    import build/route/tmr-coupon.ses, fill GND, save a candidate board
 
-The .ses file under routing/ is the accepted copper. Re-importing it reproduces
-the board without Java. Footprint records are copied back from the placed board
-byte for byte, because the Specctra round trip may round pad coordinates.
+The experimental import writes the working board, not the accepted route
+snapshot. Footprint records are copied back from the placed board byte for
+byte because the Specctra round trip may round pad coordinates.
 """
 import json
 import math
@@ -15,11 +15,11 @@ import subprocess
 import sys
 import pcbnew as k
 from design import ROOT, STEM, uid
-from place_board import ORIGIN, W, H, RADIUS, ANTENNA, HOLES, FIDUCIALS, xy
+from place_board import ORIGIN, W, H, RADIUS, ANTENNA, HOLES, FIDUCIALS, xy, key_xy, WINDOW_DY, WINDOW_W, WINDOW_H, WINDOW_R
 
 PLACED = ROOT / "build" / (STEM + ".kicad_pcb")
 WORK = ROOT / "build" / "route"
-SESSION = ROOT / "routing" / (STEM + ".ses")
+SESSION = WORK / (STEM + ".ses")
 FINAL = ROOT / (STEM + ".kicad_pcb")
 EDGE_INSET = 0.20
 POUR_EDGE_INSET = 0.40
@@ -77,6 +77,19 @@ def point_segment(x, y, ax, ay, bx, by):
     return math.hypot(x - ax - t*dx, y - ay - t*dy)
 
 
+def windows():
+    return [(x, y + WINDOW_DY) for x, y in (key_xy(i) for i in range(1, 7))]
+
+
+def window_outline(cx, cy, extra):
+    a, b = WINDOW_W/2 - WINDOW_R, WINDOW_H/2 - WINDOW_R
+    r = WINDOW_R + extra
+    return [(cx + xs*a + r*math.cos(math.radians(deg + j*7.5)),
+             cy + ys*b + r*math.sin(math.radians(deg + j*7.5)))
+            for xs, ys, deg in ((1,1,0), (-1,1,90), (-1,-1,180), (1,-1,270))
+            for j in range(13)]
+
+
 def stitch(board, *, seed_only=False, seed=(), filled=False):
     """Ground both-sided copper near bypass pins and on a ~7 mm grid. No thin GND fanout."""
     gnd = board.FindNet("GND")
@@ -115,6 +128,9 @@ def stitch(board, *, seed_only=False, seed=(), filled=False):
         if any(math.hypot(x - a, y - b) < 2.9 for a, b in HOLES):
             return False
         if boxdist(x, y, *ANTENNA[0], *ANTENNA[2]) < 0.45:
+            return False
+        if any(boxdist(x, y, cx-WINDOW_W/2, cy-WINDOW_H/2, cx+WINDOW_W/2, cy+WINDOW_H/2) < 0.70
+               for cx, cy in windows()):
             return False
         if any(math.hypot(x-a, y-b) < r + (0.46 if compact else 0.67) for a, b, r in holes):
             return False
@@ -241,9 +257,21 @@ def export_dsn(*, route_ground=False, guide=False):
     assert count == 1 and "(resolution um 10)" in text
     # KiCad's Specctra exporter does not include custom DRC rules. FreeRouting accepts named
     # class-to-class clearance pairs. Retain ordinary spacing to nearby ground pads.
-    text = text.replace("(clearance 50 (type smd_smd))", "(clearance 200 (type smd_smd))")
-    pairs = ''.join(f'    (class_class (classes "Analog,Default" "{b}") (rule (clearance 515)))\n'
-                    for b in ("Control,Default", "Battery,Default"))
+    text = text.replace("(clearance 50 (type smd_smd))", "(clearance 208 (type smd_smd))")
+    text = text.replace("(clearance 200)", "(clearance 210)")
+    # Route about an inflated internal milling profile, just as at the perimeter.
+    # Keep the canonical outline and footprint lands unchanged.
+    text, holes = re.subn(r"    \(keepout \"\" \(polygon signal 0[^)]*\)\)\n", "", text)
+    if holes != len(windows()):
+        raise ValueError(f"Expected {len(windows())} internal milling obstacles, got {holes}")
+    win = "".join('    (keepout "" (polygon signal 0 ' +
+                  " ".join(f"{round(1000*(ORIGIN[0]+x))} {round(-1000*(ORIGIN[1]+y))}" for x, y in shape + shape[:1])
+                  + "))\n" for shape in (window_outline(cx, cy, .16) for cx, cy in windows()))
+    text = text.replace("    (keepout ", win + "    (keepout ", 1)
+    pairs = ''.join(f'    (class_class (classes "{a},Default" "{b},Default") (rule (clearance 515)))\n'
+                    for a in ("Analog", "Analog_Support")
+                    for b in ("Control", "Battery", "LED_Data", "LED_Power", "Power")
+                    ) + '    (class_class (classes "Analog,Default" "Analog_Support,Default") (rule (clearance 515)))\n'
     text = text.replace("  )\n  (wiring", pairs + "  )\n  (wiring")
     if not route_ground:
         # Let the zone filler connect GND rather than replace the reference
@@ -301,19 +329,17 @@ def import_ses():
             routed[ident] = max(t.GetWidth(), floor)
             t.SetWidth(max(t.GetWidth(), want))
     stitch(board, seed=stitch(k.LoadBoard(str(PLACED)), seed_only=True))
-    # Exclude a pad-free sliver beside U8. Routed copper can cross the
-    # rectangle; this restriction applies only to bottom zone fill.
-    cut = k.ZONE(board); board.Add(cut)
-    cut.SetIsRuleArea(True)
-    bottom = k.LSET(); bottom.AddLayer(k.B_Cu); cut.SetLayerSet(bottom)
-    cut.SetZoneName("Exclude pad-free ground sliver beside U8")
-    cut.SetUuid(k.KIID(uid("zone/" + cut.GetZoneName())))
-    cut.SetDoNotAllowTracks(False); cut.SetDoNotAllowVias(False)
-    cut.SetDoNotAllowPads(False); cut.SetDoNotAllowFootprints(False)
-    cut.SetDoNotAllowZoneFills(True)
-    loop = cut.Outline(); loop.NewOutline()
-    for x, y in ((67.22, 11.84), (67.84, 11.84), (67.84, 12.47), (67.22, 12.47)):
-        loop.Append(xy(x, y))
+    for i, (cx, cy) in enumerate(windows(), 1):
+        cut = k.ZONE(board); board.Add(cut)
+        cut.SetIsRuleArea(True); cut.SetLayerSet(k.LSET.ExternalCuMask())
+        cut.SetZoneName(f"K{i} optical window fill setback")
+        cut.SetUuid(k.KIID(uid("zone/" + cut.GetZoneName())))
+        cut.SetDoNotAllowTracks(False); cut.SetDoNotAllowVias(False)
+        cut.SetDoNotAllowPads(False); cut.SetDoNotAllowFootprints(False)
+        cut.SetDoNotAllowZoneFills(True)
+        loop = cut.Outline(); loop.NewOutline()
+        for x, y in window_outline(cx, cy, .405):
+            loop.Append(xy(x, y))
     # Ground fill is the primary return path, not a thin-track tree.
     for layer in (k.F_Cu, k.B_Cu):
         z = k.ZONE(board); board.Add(z); z.SetLayer(layer); z.SetNet(board.FindNet("GND"))

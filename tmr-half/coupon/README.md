@@ -2,7 +2,7 @@
 
 A 2 × 3 key test board for the [TMR half](../README.md) keyboard. It tests the proposed DRV5055A3 Hall sensor, dual 16:1 muxes and switchable sensor rails before choosing the 28-key board configuration in [design-decisions.md](../design-decisions.md).
 
-**Status: rev A rebuilt with the D20 Hall substitution; not ordered.** The CAD and CAM gates pass. Nothing has been measured on hardware. Ordering needs the owner's approval ([AGENTS.md](../AGENTS.md)).
+**D21 is ready for independent design review, not for ordering.** The renders and `fab/` reflect the six-pixel two-layer copper and passed the software gates. Proposed D21 is for nominal 1.2 mm bare boards and hand soldering. Nothing has been measured on hardware, and ordering needs the owner's approval ([AGENTS.md](../AGENTS.md)).
 
 ![Top side](docs/board-top.png)
 
@@ -22,6 +22,8 @@ The schematic is [tmr-coupon.kicad_sch](tmr-coupon.kicad_sch) ([picture](docs/sc
 | Does the optional battery path work? | The JST-PH connector feeds the module's B+ pad through Q3 and a slide switch. A warning LED is connected on the battery side of both. |
 
 ## How the circuit works
+
+The six underside per-key LEDs use their own default-off switch from the module 3.3 V header supply, not a second USB port, RAW/B+ or a translator. The Hall placement and bank topology do not change. See [lighting](docs/lighting.md) for stock, iron assembly, PWM current, GPIO and separate control from P0.13.
 
 A short tour for someone new to analog circuits.
 
@@ -51,6 +53,8 @@ Controller pads as seen from the top with USB at the top edge. Pin names follow 
 
 | Signal | nRF pin | Pro Micro name | Notes |
 | --- | --- | --- | --- |
+| LED_DATA | P0.06 | D0 | 4 MHz SPI MOSI with encoded pixels; low or high-Z before gating |
+| LED_EN_N | P0.08 | D1 | Active-low open-drain lighting gate, not module ext-power |
 | S0, S1, S2, S3 | P0.17, P0.20, P0.22, P0.24 | D2, D3, D4, D5 | Mux address, S0 is the low bit |
 | MUX_EN_N | P1.00 | D6 | Low enables both muxes. Pulled low by R13, so it can be left alone. |
 | PWR_A_N | P0.11 | D7 | High turns rail A off. Leave floating or low for always on. |
@@ -69,52 +73,48 @@ J3 is an exposed bench header, without added ESD protection or a fuse. Clip grou
 
 | Item | Value |
 | --- | --- |
-| Board | 92 × 50 mm, 2 layers, 2 mm corner radius (**drawing**). T1 compares nominal 1.2 mm and 1.6 mm. |
+| Board | 92 × 50 mm, 2 layers, 2 mm corner radius (**drawing**), nominal 1.2 mm for D21. |
 | Keys | 19.05 mm pitch, 3 columns × 2 rows |
-| Assembled parts | One-sided assembly on the bottom. 40 placements. |
-| Hand-fitted | Controller on the top, six switches pressed in from the top |
+| Assembled parts | Bare PCB order only; all circuitry on the bottom is intended for iron assembly. |
+| Hand-fitted | Controller on the top, six switches pressed in from the top, six reverse-mounted pixels from underneath. |
 | Mounting | Four M2 holes at 3 mm from each corner |
 | Antenna | No copper on either layer under the controller's antenna end |
 | Battery | J1 opens toward the bottom edge. S1's lever extends 1.00 mm past the edge and its body stops 0.50 mm short (nominal drawing geometry). |
 | Decoration | Quadtree Truchet pattern on both silkscreen layers, see [Decorative silkscreen](#decorative-silkscreen) |
 
-Use the same design at both thicknesses for T1. Gateron shows the sensor under a 1.20 mm PCB beside a 1.20 ± 0.05 mm mechanical dimension ([KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf), **drawing**). JLCPCB's [rigid PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities) list ±10% thickness tolerance at 1.0 mm and above, so measure the bare edge of each finished board. The switches use locating posts, the battery connector and slide switch are surface mounted, and ordinary soldered headers and M2 fasteners can be sized for either board. Dry-fit everything. Check that the switch bodies sit flat, header pins protrude far enough to solder, locator pegs do not foul the mounts and M2 screws engage without bottoming out. Retention without a plate is still untested.
+Run T1 initially at the chosen 1.2 mm only; the original A/B comparison is optional follow-up and outside D21. Gateron shows the sensor under a 1.20 mm PCB beside a 1.20 ± 0.05 mm mechanical dimension ([KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf), **drawing**). JLCPCB's [rigid PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities) list ±10% thickness tolerance at 1.0 mm and above, so measure the bare edge of each finished board. Dry-fit everything. Check that the switch bodies sit flat, header pins protrude far enough to solder, locator pegs do not foul the mounts and M2 screws engage without bottoming out. Retention without a plate is still untested.
 
 Design rules used, against [JLCPCB's published limits](https://jlcpcb.com/capabilities/pcb-capabilities) for 2-layer 1 oz boards:
 
 | Rule | This board | JLCPCB minimum |
 | --- | --- | --- |
-| Track width | 0.20 signal class, 0.40 power class, 0.15 absolute minimum; five signal segments below class width | 0.10 |
+| Track width | 0.20 signal class, 0.40 Hall power class, 0.45 LED power class, 0.15 absolute minimum | 0.10 |
 | Clearance | 0.20 | 0.10 |
 | Via | 0.60 pad, 0.30 hole | 0.25 pad, 0.15 hole |
-| Copper to board edge | 0.30 DRC; 0.4000 pour, 0.5273 track, 0.5350 via, 0.4350 pad (generated Gerber to routed centreline) | 0.20 fabrication; >0.30 for Economic assembly traces |
+| Copper to board edge or optical window | 0.30 DRC, 0.40 pour (generated Gerber to routed centreline) | 0.20 fabrication; >0.30 for Economic assembly traces |
 | Copper to unplated hole | 0.30 | 0.20 |
 | Silkscreen text height | 1.0 | 1.0 |
 | Silkscreen line width | 0.15 text strokes; 0.30 thinnest pattern feature | 0.15 |
 | Silkscreen to pad | 0.30 for the pattern | 0.15 |
 
-Round 2 reused the reviewed route, with no signal copper moved. The [analog layout report](reports/analog-layout.json) measures track and via proximity from 21 aggressors (address/control, reset, battery, rails, gates and MON), including MON and AIN_SPARE as victims. A sensor's own supply near its VCC pad is reported separately within a 1.5 mm escape radius (**allowance**). The existing rail/MON proximities, the 12.054 mm MUXB/RST and 5.239 mm OUT3/VCC opposite-layer parallel spans are retained and reported; do not sample during reset or VCC transitions. T2–T4 still have to measure the actual effect. These geometry checks are not a prediction of coupled noise.
+The [analog layout gate](tools/check_analog.py) measures track and via proximity from address/control, reset, battery, rails, gates, MON and LED nets, including MON and AIN_SPARE as victims. A sensor's own supply near its VCC pad is reported separately within a 1.5 mm escape radius (**allowance**). Historical exceptions are specific to their net pairs; D21 does not waive them or the original ground-reference floors. Do not sample during reset or VCC transitions. T2–T4 and T9 still have to measure actual signal effects.
 
-In the close-track metric (**measured** by the repository gate from KiCad geometry), AIN_SPARE runs 2.221 mm within 0.50 mm of S1, at a minimum edge gap of 0.2105 mm. AIN_SPARE/MUXB have 0.648 mm of close same-layer run and a 0.2274 mm via proximity. MUXA/MUXB have no close same-layer track run, 0.744 mm of opposite-layer parallel overlap and a 0.3071 mm closest via proximity. These track/via numbers exclude component lands; the review's 5.7 mm segment tally near J3 and R11 is an upper bound, not projected parallel length.
+The table gives the pre-Hall geometry, Hall-only D20 copper, and the proposed D21 route. These are CAD measurements, not bench results. The regression floors are unchanged.
 
-Three nets meet the unchanged 80% opposite-layer ground coverage goal. The regression floors give roughly three percentage points of headroom below achieved coverage; they are not design targets.
+| Net | Original coverage (%) | D20 coverage (%) | D21 coverage (%) | Regression floor (%) |
+| --- | ---: | ---: | ---: | ---: |
+| OUT1 | 74.0 | 67.7 | 89.2 | 64 |
+| OUT2 | 52.9 | 60.8 | 100.0 | 57 |
+| OUT3 | 45.2 | 85.0 | 84.8 | 82 |
+| OUT4 | 42.4 | 78.9 | 90.1 | 75 |
+| OUT5 | 31.5 | 100.0 | 100.0 | 97 |
+| OUT6 | 48.0 | 80.8 | 95.1 | 77 |
+| MUXA | 55.3 | 47.2 | 74.8 | 44 |
+| MUXB | 54.5 | 65.9 | 66.7 | 62 |
+| AIN_A | 0.0 | 58.9 | 77.4 | 55 |
+| AIN_B | 0.0 | 59.1 | 77.4 | 56 |
 
-| Net | Original coverage (%) | Rev A coverage (%) | Regression floor (%) |
-| --- | ---: | ---: | ---: |
-| OUT1 | 74.0 | 67.7 | 64 |
-| OUT2 | 52.9 | 60.8 | 57 |
-| OUT3 | 45.2 | 85.0 | 82 |
-| OUT4 | 42.4 | 78.9 | 75 |
-| OUT5 | 31.5 | 100.0 | 97 |
-| OUT6 | 48.0 | 80.8 | 77 |
-| MUXA | 55.3 | 47.2 | 44 |
-| MUXB | 54.5 | 65.9 | 62 |
-| AIN_A | 0.0 | 58.9 | 55 |
-| AIN_B | 0.0 | 59.1 | 56 |
-
-The generated board has 97 two-sided ground stitching vias, two front/eight back filled regions and at least two ties per region. All 17 critical ground pads touch local pour; their longest distance to a through stitch is 1.05 mm. Of 336.369 mm of retained GND trace, 44.313 mm of centreline lies outside a same-layer pour. The fill minimum is 0.20 mm on both layers; the first substantial split in the erosion screen is at 0.240 mm front and 0.200 mm back. These are CAD measurements and a geometry screen, not measurements of etching or electrical performance. T2 through T4 still need physical measurements.
-
-The [mechanical report](reports/mechanical.json) measures 0.3058 mm from the closest sensor land to the Ø5.2 mm hole and a 0.40 mm minimum battery trace width on all three battery positive nets. Mux bypass supply pad centres are 1.75 mm apart; the corresponding ground pad centres are 12.578 mm apart. Both grounds reach local pour and stitching; those distances do not measure the electrical loop length.
+The [mechanical report](reports/mechanical.json) checks land-to-hole clearance, the battery trace widths, the pixel orientation and switch-to-pixel offsets. Bypass pad centre distances do not measure the electrical loop length.
 
 ## Parts
 
@@ -182,6 +182,8 @@ Two things to know:
 To change the look, edit `ZOOM` or `CROP` in `silk_pattern.py` and run `tools/build.sh`. Copper is untouched, so no reroute is needed.
 
 ## Ordering at JLCPCB
+
+For D21, stop before upload or order and obtain owner release. The intended configuration is one nominal 1.2 mm bare board design, no stencil or assembly service required. The existing JLC BOM/CPL stay as historical assembly data and exclude hand-fit RGB components. The earlier assembled 1.2/1.6 mm comparison steps below are historical, not instructions for this ARGB coupon. Orderable DigiKey Canada IDs for D21 are in [bom.csv](bom.csv); migration of the existing assembly BOM and warning LED is separate.
 
 Wait for the owner's approval before buying anything. The proposed comparison is one assembled batch at nominal 1.2 mm and one at 1.6 mm. A cheaper option is one assembled thickness plus bare boards at the other thickness. Populate at least one bare board with the same parts and capacitor options before comparing. Choose at order time.
 
@@ -264,7 +266,17 @@ The proposed ZMK build in calibration mode can capture raw counts for T1, T2, T4
 | T7 | Supply sensitivity and scan cutoff | Keep a key fixed and compare stable USB-only and battery-only operation. Compare raw key and MON readings and the corrected ratio above the T5 floor. Vary cell voltage across the floor, log loaded module VCC versus cell voltage, and reconfirm the lowest cell voltage that keeps every sensor at or above 3.0 V throughout sampling under the intended scan mode. | Keep corrected position within the T2 step budget above cutoff and report how much correction helps. Verify firmware suspends scanning below the measured floor with margin. The narrower Hall supply window can cut off scanning before the cell is exhausted; a 3.3–3.4 V floor is an unverified allowance because the clone LDO is unknown. |
 | T8 | Battery path | Follow the first-connection procedure. With correctly wired pack and USB unplugged, check that S1 enables pack operation and OFF stops it. Confirm USB-only operation with the pack disconnected. Then check for charging with the correctly wired, partly discharged pack and S1 on. Verify charge indication or measured charge current without shorting the pack; leave boost open. | Each power mode works as expected; observed charge current is within both the module/switch rating and the pack's charge limit. The warning LED is dark with the correctly wired pack. Never test a reversed pack with USB attached. |
 
-For T3, base the remedy on where the scope shows the problem:
+### T9: Per-key lighting (Proposed)
+
+1. Photograph and identify the clone's LDO marking and record its verified rating, dropout and operating conditions if identifiable; otherwise label it unknown. Do not infer the regulator from the genuine module. Inspect fit, chamfer, all windows, minimum web, PCB thickness and switch seating. Capture fixed-position Hall readings with the LEDs absent, installed but unpowered, and powered, to separate metal leadframe effects from current effects.
+2. Verify dark at POR, hard reset, suspend and battery cutoff; observe DATA, Q4 gate and LED rail, including the off rail after discharge. Check cold-start inrush from below 0.1 V and record peak R18 current, LED rail bulk discharge, and clone VCC at Q4 during LED power up. Scope the first and final DIN for latch/data margin and drive-low shutdown. Do not intentionally drive DIN high while the installed string is unpowered.
+3. Use the one-key cap (each channel ≤10/255). Check all six positions and single-colour channels before changing keys under firmware. Compare blue and white at rest, held travel and bottomed, and at high/low supply. Find and record the dimmest visually usable byte, colour imbalance and visible flicker. Require no lost or misaddressed pixel, resets or flicker. If blue/white is unusable, keep lighting disabled.
+4. On USB first, compare LEDs off, capped one-key, and then a separately armed capped six-key white test if earlier tests pass. Scope VCC, both sensor rails and the farthest Hall supply with short ground probing. Capture switching and PWM using both synchronous and asynchronous samples; log 1,000 fixed-position raw and MON-corrected ADC readings per key per mode (same estimator as T2). Stop on regulator overload, sensor rail excursions, lost chain, or repeatable electrical interference. Repeat only passing modes over the intended battery envelope.
+5. Pass means module VCC stays ≥3.16 V, actual sensor supplies stay within 3.0–3.63 V during every accepted sample, and the identified regulator stays within rating. Keep total corrected peak-to-peak noise below half the smallest intended trigger step (T2); as initial allowances, limit the additional peak-to-peak noise and fixed-position mean shift relative to LEDs-off each to two 12-bit counts (about 1.6 mV at 3.3 V). Report RMS and raw shifts as well. If the trigger step, regulator or measurement uncertainty prevents a verdict, six-key mode remains validation-only. Scope colour changes and rail minima at the cap; no permission to raise the cap is implied.
+
+### T3 remedies
+
+Base the remedy on where the scope shows the problem:
 
 - **Ringing only at mux common/AIN with a channel selected:** Replace the affected 0 Ω link, R11 or R12, with a series resistor to isolate the ADC-side load. Leave C19/C20 unfitted and repeat T3, probing both J3 (mux side) and the ADC-side AIN.
 - **Oscillation at sensor OUT, selected or deselected:** Record the failure. R11/R12 sit after the mux common pin and cannot isolate OUT from its mux input. Rev A has no series footprint at OUT. Record a rev B change to add a series resistor at each sensor OUT before the mux. For a bench diagnostic, consider lifting the affected OUT lead and bridging it to its pad through a resistor if practical, then repeat T3 and record the rework separately.
@@ -335,21 +347,20 @@ Everything is generated from [tools/design.py](tools/design.py) (parts and nets)
 
 ```sh
 CAM_PYTHON=/path/to/venv/bin/python tools/build.sh  # uses the checked-in routing
-CAM_PYTHON=/path/to/venv/bin/python FREEROUTING_JAR=/path/to/freerouting-2.5.0.jar tools/build.sh reroute
 ```
 
 | Step | Tool | Gate |
 | --- | --- | --- |
-| Schematic | `check_schematic.py`, KiCad ERC | ERC reports 0 violations; 179 connected pins and 34 nets match the manifest, and 81 manufacturer pin entries match the datasheet fixture. A separate rev A fixture checks 188 pin assignments, 34 passive values and 10 fit flags against both the manifest and exported schematic. This cannot verify the actual clone or circuit behaviour. |
+| Schematic | `check_schematic.py`, `check_led_faults.py`, KiCad ERC | Manifest pins, independent manufacturer pin tables and critical circuit intent must match KiCad; fault injection checks broken/misordered chain and wrong supply even when schematic and manifest agree on the fault. This cannot verify the actual clone or circuit behaviour. |
 | Board | KiCad DRC, `check_mechanical.py` | 0 violations, 0 unconnected and 0 parity errors. Separately checks courtyard coverage/overlap, centre-hole clearance and battery trace width. These do not check physical switch fit or fabrication tolerances. |
-| Analog and thermal | `check_analog.py`, KiCad DRC | Measures coupling, reference coverage, ground ties and a filled-zone neck-width screen. DRC checks for two resolved thermal spokes, with the single solid A1.3 through-hole exception. The analog report lists copper area within 1 mm of each pad for two-pad SMD parts; D1 measures 1.92 vs 0.13 mm². This is not a reflow model. |
+| Analog and thermal | `check_analog.py`, KiCad DRC | Measures coupling, reference coverage, ground ties and a filled-zone neck-width screen. DRC checks for two resolved thermal spokes, with the single solid A1.3 through-hole exception. The analog report lists copper area within 1 mm of each pad for two-pad SMD parts; D1 measures 1.31 vs 0.13 mm². This is not a reflow model. |
 | Assembly | `export_fab.py`, `check_assembly_bom.py`, `check_cpl.py` | 15 JLC BOM lines, 40 placements. An independent fixture checks every fitted ref's LCSC, MPN and schematic value against the manifest and JLC BOM identities. Maximum datum and peg errors are each under 0.001 mm (0.025 mm each allowed). Worst raw pad mismatch 0.2125 mm, worst residual 0.0750 mm after subtracting measured coupon-pad-minus-EasyEDA-pad deltas (0.100 mm allowed). Still confirm the placement preview and production file. |
 | Decoration and legend | `check_silk.py`, `check_gerber_silk.py` | Measures decoration clearance and reads all plotted strokes, board edge, switch seats and via ink. Text height is checked against KiCad graphic geometry; Gerber text is plotted as strokes and has no text-height metadata. |
 | CAM read-back | `check_cam.py` | Reads copper/mask/paste, drills and the closed, rounded Edge.Cuts Gerber; measures copper-to-edge by feature type. Checks stencil flashes by reference, including no flashes for DNP pads (140 bottom, zero top). Enforces a 3.85 mm fiducial centre-to-routed-edge minimum (**allowance**: [JLCPCB guidance](https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order) plus the 0.50 mm copper-pad radius). CAM read-back measures all three at 4.00 mm. Cannot validate the physical board. |
 
-Pinned tools: KiCad 10.0.8 (`kicad/kicad:10.0.8` container), FreeRouting 2.5.0 (checksum in `freerouting.sh`) and the Python packages in [CAM requirements](tools/cam-requirements.txt). Reports are in [reports/](reports). `routing/tmr-coupon.ses` is the checked-in route. After changing placements, reroute and review the results; a fresh router run need not match that session. The build reads artwork from `silkscreen-patterns/` at the repo root, so use a full checkout.
+Pinned tools: KiCad 10.0.8 (`kicad/kicad:10.0.8` container) and the Python packages in [CAM requirements](tools/cam-requirements.txt). Reports are in [reports/](reports). The build places footprints from source, replays [the exact tracks and through vias](routing/tmr-coupon.copper.json), and refills both ground layers. FreeRouting 2.5.0 (checksum in `freerouting.sh`) can produce a starting point, but is not part of the checked-in release build. To replace the route after reviewing a new board, run `tools/kicad.sh python3 tools/frozen_copper.py capture path/to/reviewed.kicad_pcb`, then run every gate again. The build reads artwork from `silkscreen-patterns/` at the repo root, so use a full checkout.
 
-Nine footprints are drawn for this project in `footprints.py`: the sensor, magnetic switch, controller, mounting hole, two pin headers, slide switch, reverse LED and fiducial. The sensor position follows [Partial-Gauss](https://github.com/cr3eperall/partialgauss) (credit: cr3eperall); no files were copied from that project. The other five use KiCad 10.0.8 standard footprints with legend adjustments: 0603 capacitor/resistor, SOT-23, SSOP-24 and the JST connector.
+Ten footprints are drawn for this project in `footprints.py`, including the reverse-mounted RGB land pattern. The sensor position follows [Partial-Gauss](https://github.com/cr3eperall/partialgauss) (credit: cr3eperall); no files were copied from that project. The other eight use KiCad 10.0.8 standard footprints with legend adjustments.
 
 ## Assumptions and unverified items
 

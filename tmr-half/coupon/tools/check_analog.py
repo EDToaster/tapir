@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pcbnew as k
 
-from design import ANALOG, ROOT, STEM
+from design import ANALOG, LED_FAST, LED_POWER, ROOT, STEM
 
 CLEARANCE = 0.50
 MAX_COUPLED = 3.0
@@ -24,6 +24,7 @@ REFERENCE_FLOORS = {
 AGGRESSOR_GROUPS = {
     "decoder_and_rail_control": ("S0", "S1", "S2", "S3", "MUX_EN_N", "PWR_A_N", "PWR_B_N"),
     "reset": ("RST",),
+    "lighting": (*LED_FAST, *LED_POWER, "LED_EN_N", "LED_GATE"),
     "battery_connection_and_test": ("BAT_P", "BAT_F", "BAT_SW", "BAT_REV"),
     "switched_gate_supply_and_monitor": ("GATE_A", "GATE_B", "VSW_A", "VSW_B", "VS_A", "VS_B",
                                          "MON_A", "MON_B", "VCC"),

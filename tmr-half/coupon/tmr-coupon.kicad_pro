@@ -65,11 +65,35 @@
         "via_drill": 0.3
       },
       {
+        "name": "Analog_Support",
+        "description": "Rail monitors and spare ADC",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
         "name": "Control",
         "description": "Digital controls",
         "clearance": 0.2,
         "track_width": 0.2,
         "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "LED_Data",
+        "description": "Serialized pixel signals",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "LED_Power",
+        "description": "Separate switched LED supply and return",
+        "clearance": 0.2,
+        "track_width": 0.45,
+        "via_diameter": 0.7,
         "via_drill": 0.3
       }
     ],
@@ -147,6 +171,18 @@
         "pattern": "AIN_B"
       },
       {
+        "netclass": "Analog_Support",
+        "pattern": "AIN_SPARE"
+      },
+      {
+        "netclass": "Analog_Support",
+        "pattern": "MON_A"
+      },
+      {
+        "netclass": "Analog_Support",
+        "pattern": "MON_B"
+      },
+      {
         "netclass": "Control",
         "pattern": "S0"
       },
@@ -173,6 +209,86 @@
       {
         "netclass": "Control",
         "pattern": "PWR_B_N"
+      },
+      {
+        "netclass": "Control",
+        "pattern": "LED_EN_N"
+      },
+      {
+        "netclass": "Control",
+        "pattern": "LED_GATE"
+      },
+      {
+        "netclass": "Control",
+        "pattern": "RST"
+      },
+      {
+        "netclass": "Control",
+        "pattern": "GATE_A"
+      },
+      {
+        "netclass": "Control",
+        "pattern": "GATE_B"
+      },
+      {
+        "netclass": "Control",
+        "pattern": "BAT_REV"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_DATA"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_IN1"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_IN2"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_IN3"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_IN4"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_IN5"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_IN6"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_OUT1"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_OUT2"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_OUT3"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_OUT4"
+      },
+      {
+        "netclass": "LED_Data",
+        "pattern": "LED_OUT5"
+      },
+      {
+        "netclass": "LED_Power",
+        "pattern": "LED_3V3"
+      },
+      {
+        "netclass": "LED_Power",
+        "pattern": "LED_SW"
       }
     ]
   },

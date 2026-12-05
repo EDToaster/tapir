@@ -19,6 +19,11 @@
     "page": "2, package and polarity",
     "pins": "1:A 2:K"
   },
+  "4960": {
+    "url": "https://cdn-shop.adafruit.com/product-files/4960/4960_SK6812MINI-E_REV02_EN.pdf",
+    "page": "4, OPSCO pin configuration",
+    "pins": "1:VDD 2:DOUT 3:GND 4:DIN"
+  },
   "PCM12SMTR": {
     "url": "https://www.littelfuse.com/assetdocs/littelfuse-ck-slide-pcm-series-datasheet?assetguid=d2f6a96c-7a9a-4c4e-a5aa-4fe3075dffe5",
     "page": "I–44, pin 2 is common; project uses position 1 as ON and position 2 as OFF",

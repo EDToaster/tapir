@@ -8,7 +8,7 @@ assembly covers the whole board; the controller and switches go on top.
 """
 import math
 import pcbnew as k
-from design import ROOT, STEM, LIB, REV, KEYS, CONTROLLER, DEBUG, circuit, mechanical, uid
+from design import ROOT, STEM, LIB, REV, KEYS, CONTROLLER, DEBUG, LED_ORDER, circuit, mechanical, uid
 from project import create
 import silk_pattern
 
@@ -16,6 +16,7 @@ ORIGIN = (100.0, 100.0)
 W, H, RADIUS = 92.0, 50.0, 2.0
 KEY_X, KEY_Y = (13.5, 32.55, 51.6), (14.0, 33.05)     # 19.05 mm pitch
 SENSOR_DY, CAP_DX = 4.40, 2.95                        # sensor centre south of the switch centre
+WINDOW_DY, WINDOW_W, WINDOW_H, WINDOW_R = -4.95, 3.80, 3.25, 0.50
 A1 = (74.62, 17.97)                                   # centre of the controller pad field
 HOLES = ((3, 3), (89, 3), (3, 47), (89, 47))
 FIDUCIALS = ((4, 15), (88, 14), (57, 46))
@@ -34,15 +35,15 @@ def plan():
     for k_ in KEYS:
         n = k_["n"]; x, y = key_xy(n)
         p[f"U{n}"] = (x, y + SENSOR_DY, "3", S)
-        p[f"C{n}"] = (x - CAP_DX, y + SENSOR_DY, "1", N)
+        p[f"C{n}"] = (x - (2.60 if n in (3,6) else CAP_DX), y + SENSOR_DY, "1", N)
         p[f"C{10 + n}"] = (x + CAP_DX, y + SENSOR_DY, "1", N)
-    for i, (x, y) in enumerate(((33.5, 6.6), (37.5, 25.5)), 1):
-        monitor_x = x + (8.0 if i == 1 else 6.1)
+    for i, (x, y) in enumerate(((42.2, 19.65), (42.2, 38.70)), 1):
+        monitor_x = 56.9
         p[f"U{6+i}"] = (x, y, "1", (1, 1))
-        p[f"C{6+i}"] = (x + 6.1, y - 3.5, "1", Wd)
-        p[f"R{6+i}"] = (monitor_x, y + 3.8, "1", E)
-        p[f"R{8+i}"] = (monitor_x, y + 5.55, "1", Wd)
-        p[f"C{16+i}"] = (monitor_x, y + 7.3, "1", Wd)
+        p[f"C{6+i}"] = (x + 5.20, y - .85, "1", N)
+        p[f"R{6+i}"] = (monitor_x, y + 1.90, "1", E)
+        p[f"R{8+i}"] = (monitor_x, y + 3.50, "1", Wd)
+        p[f"C{16+i}"] = (monitor_x, y + 5.10, "1", Wd)
     p.update({
         "C9": (78.6, 11.62, "1", E), "C20": (78.6, 14.95, "1", E), "R12": (78.6, 16.7, "1", Wd),
         "R11": (78.6, 19.24, "1", Wd), "C19": (78.6, 20.99, "1", E), "R13": (70.3, 20.4, "1", Wd),
@@ -51,7 +52,29 @@ def plan():
         "J1": (77.0, 44.6, "1", N), "S1": (67.5, 48.2, "2", N),
         "Q3": (81.25, 37.8, "3", S), "R14": (76.1, 37.0, "1", E),
         "D1": (83.65, 44.1, "2", N), "R15": (83.65, 41.8, "1", Wd),
+        "Q4": (73.0, 5.4, "3", Wd),
+        "R16": (75.5, 8.2, "1", Wd), "R17": (69.1, 5.7, "1", Wd),
+        "R18": (68.5, 1.8, "1", E), "R19": (55.8, 4.8, "1", Wd),
+        "R20": (52.5, 2.2, "1", E), "C21": (74.6, 11.6, "1", Wd),
+        "C22": (71.8, 8.2, "1", E), "C23": (63.0, 2.2, "1", E),
+        "C24": (57.35, 2.2, "1", E),
     })
+    for i, key in enumerate(LED_ORDER, 1):
+        x, y = key_xy(key); y += WINDOW_DY
+        if key <= 3:
+            p[f"D{i+1}"] = (x, y, None, None)
+            p[f"R{i+22}"] = (x + 5.25, y - 1.60, "2", Wd)
+            p[f"C{i+24}"] = (x - 5.80, y + 1.60, "1", E)
+        else:
+            p[f"D{i+1}"] = (x, y, "1", E)
+            p[f"R{i+22}"] = (x - 5.25, y + 1.60, "2", E)
+            p[f"C{i+24}"] = (x + 5.80, y - 1.60, "1", Wd)
+        if key == 2:
+            p[f"R{i+22}"] = (x + 4.85, y + 2.50, "2", Wd)
+        elif key == 5:
+            p[f"R{i+22}"] = (x - 4.85, y - 2.50, "2", E)
+            p[f"C{i+24}"] = (x + 7.10, y + 2.70, "1", Wd)
+    p["C25"] = (48.0, 2.10, "1", E)
     return p
 
 
@@ -81,6 +104,17 @@ def outline(b):
     edge(b, (W - r, H), (r, H), "s"); edge(b, (0, H - r), (0, r), "w")
     edge(b, (W - r, 0), (W, r), "ne", (W - q, q)); edge(b, (W, H - r), (W - r, H), "se", (W - q, H - q))
     edge(b, (r, H), (0, H - r), "sw", (q, H - q)); edge(b, (0, r), (r, 0), "nw", (q, q))
+    for i in range(1, 7):
+        x, y = key_xy(i); y += WINDOW_DY
+        l, t, u, v = x-WINDOW_W/2, y-WINDOW_H/2, x+WINDOW_W/2, y+WINDOW_H/2
+        r, q = WINDOW_R, WINDOW_R * (1 - math.sqrt(.5))
+        for name, a, c, mid in (
+            ("n", (l+r,t),(u-r,t),None), ("e",(u,t+r),(u,v-r),None),
+            ("s", (u-r,v),(l+r,v),None), ("w",(l,v-r),(l,t+r),None),
+            ("ne",(u-r,t),(u,t+r),(u-q,t+q)), ("se",(u,v-r),(u-r,v),(u-q,v-q)),
+            ("sw",(l+r,v),(l,v-r),(l+q,v-q)), ("nw",(l,t+r),(l+r,t),(l+q,t+q)),
+        ):
+            edge(b, a, c, f"led/{i}/{name}", mid)
 
 
 def label(b, text, x, y, layer, size=0.8, angle=0, justify=None):
@@ -107,7 +141,7 @@ def build():
     assert k.GetBuildVersion().startswith("10."), "Use KiCad 10's Python"
     out = ROOT / "build"; create(out, "..")
     intent = {c["ref"]: c for c in circuit()["components"]}
-    b = k.BOARD(); b.SetCopperLayerCount(2); b.GetDesignSettings().SetBoardThickness(mm(1.60))
+    b = k.BOARD(); b.SetCopperLayerCount(2); b.GetDesignSettings().SetBoardThickness(mm(1.20))
     b.SetFileName(str(out / (STEM + ".kicad_pcb"))); nets = {}
     outline(b)
 
@@ -122,8 +156,8 @@ def build():
             f.SetAttributes(f.GetAttributes() | k.FP_BOARD_ONLY | k.FP_EXCLUDE_FROM_BOM | k.FP_EXCLUDE_FROM_POS_FILES)
         else:
             f.SetPath(k.KIID_PATH("/" + c["uuid"])); f.SetSheetfile(STEM + ".kicad_sch"); f.SetSheetname("/")
-            for key, field in (("description", "Description"), ("mpn", "MPN"), ("lcsc", "LCSC")):
-                if c[key]:
+            for key, field in (("description", "Description"), ("mpn", "MPN"), ("lcsc", "LCSC"), ("digikey", "DigiKey")):
+                if c.get(key):
                     f.SetField(field, c[key]); f.GetField(field).SetVisible(False)
             if c["dnp"]:
                 f.SetDNP(True)
@@ -216,7 +250,8 @@ def build():
         n = k_["n"]; x, y = key_xy(n)
         label(b, f"K{n}", x - 5.5, y - 8.0, F, 0.9)
         label(b, "LED", x, y - 8.0, F)
-        label(b, f"K{n}", x - 5.6, y + SENSOR_DY, B, 1.0)
+        label(b, f"K{n}", x - (2.0 if n in (3,6) else 5.6),
+              y + (7.0 if n in (3,6) else SENSOR_DY), B, 1.0)
     names = {"VCC": "3V3", "VSW_A": "SWA", "VS_A": "VSA", "VSW_B": "SWB", "VS_B": "VSB", "MUXA": "MXA",
              "MUXB": "MXB", "AIN_SPARE": "A7"}
     for i, net in enumerate(DEBUG):
@@ -233,11 +268,13 @@ def build():
     # Bottom silkscreen is mirrored so it reads correctly from the bottom.
     label(b, f"TMR HALF COUPON REV {REV}", 19.0, 2.4, B, 1.0)
     label(b, "RAIL A  K1-K3  100nF bypass", 16.0, 4.9, B, 0.8)
-    label(b, "RAIL B  K4-K6  100nF bypass", 32.5, 41.6, B, 0.8)
-    label(b, "MUX A", 25.0, 6.6, B, 0.8); label(b, "MUX B", 29.0, 26.0, B, 0.8)
+    label(b, "RAIL B  K4-K6  100nF bypass", 26.5, 44.6, B, 0.8)
+    label(b, "MUX A", 43.0, 25.2, B, 0.8); label(b, "MUX B", 44.0, 44.7, B, 0.8)
     label(b, "JLCJLCJLCJLC", 52.0, 47.5, B, 0.8)
     # Decoration goes on last, so it can keep clear of every mark above.
-    decoration = silk_pattern.apply(b, ORIGIN, (W, H, RADIUS))
+    optical_windows = [(x, y + WINDOW_DY, WINDOW_W, WINDOW_H)
+                       for x, y in (key_xy(n) for n in range(1, 7))]
+    decoration = silk_pattern.apply(b, ORIGIN, (W, H, RADIUS), optical_windows=optical_windows)
     b.BuildConnectivity()
     path = out / (STEM + ".kicad_pcb")
     if not k.SaveBoard(str(path), b, True):

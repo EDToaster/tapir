@@ -1,10 +1,13 @@
 """Write the KiCad project file: design rules and net classes shared by the router and DRC."""
 import json
-from design import ROOT, STEM, LIB, ANALOG, BATTERY, CONTROL
+from design import ROOT, STEM, LIB, ANALOG, BATTERY, CONTROL, LED_FAST, LED_POWER
 
 POWER = ("VCC", "VS_A", "VS_B", "VSW_A", "VSW_B")
 CLASSES = {"Power": POWER, "Battery": BATTERY, "Analog": ANALOG,
-           "Control": tuple(net for net in CONTROL if net not in BATTERY)}
+           "Analog_Support": ("AIN_SPARE", "MON_A", "MON_B"),
+           "Control": tuple(net for net in CONTROL if net not in BATTERY)
+                      + ("LED_EN_N", "LED_GATE", "RST", "GATE_A", "GATE_B", "BAT_REV"),
+           "LED_Data": LED_FAST, "LED_Power": LED_POWER}
 
 
 def create(directory, lib_rel=".", margin=0.0):
@@ -26,8 +29,14 @@ def create(directory, lib_rel=".", margin=0.0):
                   via_diameter=0.7, via_drill=0.3),
              dict(name="Analog", description="Sensor to ADC paths", clearance=0.2, track_width=0.2,
                   via_diameter=0.6, via_drill=0.3),
+             dict(name="Analog_Support", description="Rail monitors and spare ADC", clearance=0.2, track_width=0.2,
+                  via_diameter=0.6, via_drill=0.3),
              dict(name="Control", description="Digital controls", clearance=0.2, track_width=0.2,
-                  via_diameter=0.6, via_drill=0.3)],
+                  via_diameter=0.6, via_drill=0.3),
+             dict(name="LED_Data", description="Serialized pixel signals", clearance=0.2, track_width=0.2,
+                  via_diameter=0.6, via_drill=0.3),
+             dict(name="LED_Power", description="Separate switched LED supply and return", clearance=0.2, track_width=0.45,
+                  via_diameter=0.7, via_drill=0.3)],
              "netclass_patterns": [dict(netclass=cls, pattern=net) for cls, nets in CLASSES.items() for net in nets]},
          "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
          "pcbnew": {"page_layout_descr_file": ""}, "sheets": [], "text_variables": {}}
@@ -39,7 +48,7 @@ def create(directory, lib_rel=".", margin=0.0):
         '  (condition "A.NetClass == \'Battery\'")\n'
         '  (constraint track_width (min 0.40mm)))\n'
         '(rule "Analog separation from control and battery"\n'
-        '  (condition "A.NetClass == \'Analog\' && (B.NetClass == \'Control\' || B.NetClass == \'Battery\') && A.Type == \'Track\' && B.Type == \'Track\'")\n'
+        '  (condition "A.NetClass == \'Analog\' && (B.NetClass == \'Control\' || B.NetClass == \'Battery\' || B.NetClass == \'LED_Data\' || B.NetClass == \'LED_Power\') && A.Type == \'Track\' && B.Type == \'Track\'")\n'
         '  (constraint clearance (min 0.50mm)))\n'
         '(rule "Controller through-hole ground can connect solid"\n'
         '  (condition "A.memberOfFootprint(\'A1\') && A.Pad_Number == \'3\'")\n'

@@ -53,20 +53,36 @@ def calculate(board):
         pc = {p.GetNumber(): p.GetPosition() for p in fps[c].Pads()}
         mux_bypass[u] = dict(vcc_pad_centres_mm=round(mm_dist(pu["24"], pc["1"]), 3),
                              gnd_pad_centres_mm=round(mm_dist(pu["12"], pc["2"]), 3))
+    optics = {}
+    for ref, key in zip(("D2","D3","D4","D5","D6","D7"), (3,2,1,4,5,6)):
+        f, sw = fps[ref], fps[f"SW{key}"]
+        centre = f.GetPosition()
+        offset = lambda p: tuple(round(k.ToMM(q), 3) for q in (p.x-centre.x, p.y-centre.y))
+        pins = {p.GetNumber(): offset(p.GetPosition()) for p in f.Pads()}
+        expected = {"1": (-2.8,-.76), "2":(-2.8,.76), "3":(2.8,.76), "4":(2.8,-.76)}
+        if key >= 4:
+            expected = {p: (-x, -y) for p, (x, y) in expected.items()}
+        optics[ref] = dict(key=key, switch_from_led_mm=offset(sw.GetPosition()),
+                           pad_centres_from_led_mm=pins, bottom=f.GetLayer() == k.B_Cu)
+        optics[ref]["pass"] = pins == expected and optics[ref]["bottom"] and offset(sw.GetPosition()) == (0, 4.95)
     widths = {net: min(k.ToMM(t.GetWidth()) for t in board.GetTracks()
                        if t.Type() == k.PCB_TRACE_T and t.GetNetname() == net) for net in BATTERY}
     return dict(courtyards={board.GetLayerName(l): len(v) for l, v in sides.items()},
                 missing_courtyards=missing, same_side_courtyard_overlaps_mm2=overlaps,
                 sensor_land_to_centrehole_mm=sensor_clearances,
                 closest_mount_centres_mm=closest_mount, closest_shell_land_centres_mm=closest_metal_land,
-                mux_bypass_pad_centres_mm=mux_bypass, minimum_battery_track_widths_mm=widths)
+                mux_bypass_pad_centres_mm=mux_bypass, minimum_battery_track_widths_mm=widths,
+                board_thickness_mm=k.ToMM(board.GetDesignSettings().GetBoardThickness()),
+                reverse_pixels=optics)
 
 
 if __name__ == "__main__":
     report = calculate(k.LoadBoard(str(ROOT / (STEM + ".kicad_pcb"))))
     report["pass"] = (not report["missing_courtyards"] and not report["same_side_courtyard_overlaps_mm2"]
                       and min(report["sensor_land_to_centrehole_mm"].values()) >= 0.30
-                      and min(report["minimum_battery_track_widths_mm"].values()) >= 0.40)
+                      and min(report["minimum_battery_track_widths_mm"].values()) >= 0.40
+                      and abs(report["board_thickness_mm"] - 1.2) < 1e-6
+                      and all(item["pass"] for item in report["reverse_pixels"].values()))
     (ROOT / "reports" / "mechanical.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print("Mechanical and battery checks:", json.dumps(report))
     raise SystemExit(0 if report["pass"] else 1)

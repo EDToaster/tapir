@@ -149,9 +149,9 @@ class Sheet:
                       prop("Value", c["value"], x, y - s.top, size=1.1, hide=virtual)]
         fields += [prop("Footprint", c["footprint"], x, y, hide=True), prop("Datasheet", "", x, y, hide=True),
                    prop("Description", c.get("description", ""), x, y, hide=True)]
-        for key in ("mpn", "lcsc"):
+        for key, field in (("mpn", "MPN"), ("lcsc", "LCSC"), ("digikey", "DigiKey")):
             if c.get(key):
-                fields.append(prop("MPN" if key == "mpn" else "LCSC", c[key], x, y, hide=True))
+                fields.append(prop(field, c[key], x, y, hide=True))
         pins = '\n'.join(f'(pin {q(i)} (uuid {uid(c["ref"] + ":pin:" + i)}))' for i in s.loc)
         dnp = "yes" if c.get("dnp") else "no"
         self.objects.append(
@@ -181,7 +181,7 @@ class Sheet:
             raise ValueError(f"unplaced: {sorted(missing)}")
         embeds = '\n'.join(s.render(True) for s in self.libs.values())
         libs = '\n'.join(s.render(False) for s in self.libs.values())
-        sch = (f'(kicad_sch (version 20260306) (generator "tmr_half_schematic") (uuid {self.root}) (paper "A3")\n'
+        sch = (f'(kicad_sch (version 20260306) (generator "tmr_half_schematic") (uuid {self.root}) (paper "User" 595 327)\n'
                f'(title_block (title {q(self.manifest["title"])}) (rev {q(REV)}) (company "Tapir / tmr-half")'
                ' (comment 1 "Six-key analog readout test board for DRV5055A3 Hall sensors")'
                ' (comment 2 "Engineering prototype. Not ordered until the owner approves."))\n'
@@ -263,6 +263,25 @@ def draw(sh):
     sh.place(p["R15"], passive(p["R15"]), 266, 211)
     sh.place(p["D1"], box(p["D1"], [2], [1], hw=5, name="Reverse_Battery_LED"), 302, 211)
     T(160, 221, "J2: short to reset"); T(206, 221, "J3: probe points / optional header")
+
+    sh.divider(323, 9, 323, 223)
+    H(328, 13, "07    SWITCHED 3.3 V LIGHTING")
+    T(328, 18, "Q4 defaults off. R17 and C21/C22 slow turn-on; keep DATA low while off.")
+    T(328, 21, "R18 + C23/C24 buffer PWM pulses. Pixel supply is below rated minimum.")
+    sh.place(p["Q4"], box(p["Q4"], [1,None], [2,3], hw=7, name="AO3401A"), 393, 32)
+    for i, ref in enumerate(["R16","R17","R18","R19","R20","C21","C22","C23","C24"]):
+        x, y = (351 if i < 5 else 438), 43 + 8*(i%5)
+        sh.place(p[ref], passive(p[ref]), x, y)
+    sh.flag("LED_3V3", 390, 95)
+    sh.divider(328, 105, 459, 105)
+    H(328, 111, "08    REVERSE-MOUNT PIXEL CHAIN")
+    T(328, 116, "Sequence: K3, K2, K1, K4, K5, K6. Feed DIN through the resistor at each receiver.")
+    for i, key in enumerate((3,2,1,4,5,6), 1):
+        x, y = (355 if i % 2 else 422), 129 + 24*((i-1)//2)
+        T(x - 25, y - 6, f"K{key}")
+        sh.place(p[f"D{i+1}"], box(p[f"D{i+1}"], [4,1], [2,3], hw=7), x, y)
+        sh.place(p[f"R{i+22}"], passive(p[f"R{i+22}"]), x, y+7)
+        sh.place(p[f"C{i+24}"], passive(p[f"C{i+24}"]), x, y+14)
 
 
 def main():

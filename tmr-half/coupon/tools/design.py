@@ -26,7 +26,7 @@ KEYS = [dict(n=n, col=(n - 1) % 3, row=(n - 1) // 3, rail="AB"[(n - 1) // 3]) fo
 # column, pads 13-24 run UP the right column (DIP order), so pad 24 is
 # top-right. Source: nice!nano v2 pinout drawing (nicekeyboards.com).
 CONTROLLER = {
-    1: ("P0.06", None), 2: ("P0.08", None), 3: ("GND", "GND"), 4: ("GND", "GND"),
+    1: ("P0.06", "LED_DATA"), 2: ("P0.08", "LED_EN_N"), 3: ("GND", "GND"), 4: ("GND", "GND"),
     5: ("P0.17", "S0"), 6: ("P0.20", "S1"), 7: ("P0.22", "S2"), 8: ("P0.24", "S3"),
     9: ("P1.00", "MUX_EN_N"), 10: ("P0.11", "PWR_A_N"), 11: ("P1.04", "PWR_B_N"), 12: ("P1.06", None),
     13: ("P0.09", None), 14: ("P0.10", None), 15: ("P1.11", None), 16: ("P1.13", None),
@@ -48,6 +48,10 @@ MON_CHANNEL = 7
 ANALOG = tuple(f"OUT{n}" for n in range(1, 7)) + ("MUXA", "MUXB", "AIN_A", "AIN_B")
 BATTERY = ("BAT_P", "BAT_F", "BAT_SW")
 CONTROL = ("S0", "S1", "S2", "S3", "MUX_EN_N", "PWR_A_N", "PWR_B_N") + BATTERY
+LED_ORDER = (3, 2, 1, 4, 5, 6)
+LED_FAST = ("LED_DATA",) + tuple(f"LED_{side}{n}" for side in ("IN", "OUT")
+                                                    for n in range(1, 7) if (side, n) != ("OUT", 6))
+LED_POWER = ("LED_3V3", "LED_SW")
 
 R0603, C0603 = "R_0603_1608Metric", "C_0603_1608Metric"
 PARTS = {
@@ -69,24 +73,46 @@ PARTS = {
     "KT-0603R": ("KT-0603R", "C2286", "Basic", "KENTO red reverse-battery LED, 0603"),
 }
 
+# New hand-fitted parts only. Keep the existing LCSC assembly identities separate.
+# Each tuple ends with the verified DigiKey Canada product path.
+DIGIKEY = {
+    "AO3401A": ("Alpha & Omega Semiconductor", "AO3401A", "785-1001-1-ND", "alpha-omega-semiconductor-inc/AO3401A/1855773"),
+    "SK6812MINI-E": ("Adafruit Industries", "4960", "1528-4960-ND", "adafruit-industries-llc/4960/14302512"),
+    "10k": ("YAGEO", "RC0603FR-0710KL", "311-10.0KHRCT-ND", "yageo/RC0603FR-0710KL/726880"),
+    "100k": ("YAGEO", "RC0603FR-07100KL", "311-100KHRCT-ND", "yageo/RC0603FR-07100KL/726889"),
+    "1R": ("YAGEO", "RC0805FR-071RL", "311-1.00CRCT-ND", "yageo/RC0805FR-071RL/727443"),
+    "470R": ("Panasonic Industry", "ERJ-3EKF4700V", "P470HCT-ND", "panasonic-industry/ERJ-3EKF4700V/1746417"),
+    "100nF": ("YAGEO", "CC0603KRX7R8BB104", "311-1341-1-ND", "yageo/CC0603KRX7R8BB104/2103079"),
+    "1uF": ("YAGEO", "CC0603KRX7R8BB105", "311-1802-1-ND", "yageo/CC0603KRX7R8BB105/5195210"),
+    "10uF": ("Samsung Electro-Mechanics", "CL21A106KACLRNC", "1276-2397-1-ND", "samsung-electro-mechanics/CL21A106KACLRNC/3888055"),
+    "47uF": ("Murata Electronics", "GRM31CR61A476KE15L", "490-9673-1-ND", "murata-electronics/GRM31CR61A476KE15L/4359666"),
+}
+
 
 def circuit():
     out = []
 
     def add(ref, value, fp, pins, *, dnp=False, fit="jlc", note=""):
         mpn, lcsc, klass, desc = PARTS.get(value, ("", "", "", ""))
+        vendor = {}
+        if fit == "led-hand":
+            maker, mpn, dk, product = DIGIKEY[value]
+            lcsc = klass = desc = ""
+            vendor = dict(manufacturer=maker, digikey=dk, listing=f"https://www.digikey.ca/en/products/detail/{product}")
         out.append(dict(
             ref=ref, value=value, footprint=f"{LIB}:{fp}", uuid=uid(ref), dnp=dnp, fit=fit,
             mpn=mpn, lcsc=lcsc, jlc_class=klass, description=desc or note,
-            pins={str(n): dict(name=name, net=net, type=t) for n, (name, net, t) in pins.items()}))
+            pins={str(n): dict(name=name, net=net, type=t) for n, (name, net, t) in pins.items()}, **vendor))
 
     def two(ref, value, a, b, **kw):
-        fp = R0603 if ref.startswith("R") else C0603
+        fp = ({"1R": "R_0805_2012Metric", "10uF": "C_0805_2012Metric", "47uF":"C_1206_3216Metric"}.get(value)
+              or (R0603 if ref.startswith("R") else C0603))
         add(ref, value, fp, {1: ("1", a, "passive"), 2: ("2", b, "passive")}, **kw)
 
     # Controller module. Hand-fitted on the top side; nothing here is assembled by the fab.
     # Pin types are the real electrical roles, so ERC can find an undriven input or two outputs tied together.
-    types = {"VCC": "power_out", "GND": "power_in", "B+": "power_in", "RST": "input"}
+    types = {"VCC": "power_out", "GND": "power_in", "B+": "power_in", "RST": "input",
+             "P0.06": "output", "P0.08": "output"}
     add("A1", "nice!nano v2 (clone)", "ProMicro_nRF52840_THT",
         {n: (name, net, types.get(name, "bidirectional")) for n, (name, net) in CONTROLLER.items()},
         fit="hand", note="nRF52840 Pro Micro-format controller, owner supplied")
@@ -148,6 +174,28 @@ def circuit():
     add("J3", "Debug header", "PinHeader_1x10_P2.54mm",
         {i: (net, net, "passive") for i, net in enumerate(DEBUG, 1)}, fit="none",
         note="Optional 2.54 mm header or probe points")
+
+    def led(ref, value, fp, pins, note=""):
+        add(ref, value, fp, pins, fit="led-hand", note=note)
+
+    led("Q4", "AO3401A", "SOT-23",
+        {1: ("G", "LED_GATE", "input"), 2: ("S", "VCC", "passive"),
+         3: ("D", "LED_SW", "passive")}, "Normally off high-side switch for lighting only")
+    for ref, value, a, b in (
+        ("R16", "100k", "LED_GATE", "VCC"), ("R17", "10k", "LED_EN_N", "LED_GATE"),
+        ("R18", "1R", "LED_SW", "LED_3V3"), ("R19", "10k", "LED_IN1", "GND"),
+        ("R20", "10k", "LED_3V3", "GND"),
+        ("C21", "10uF", "LED_GATE", "VCC"), ("C22", "1uF", "LED_GATE", "LED_SW"),
+        ("C23", "47uF", "LED_3V3", "GND"), ("C24", "47uF", "LED_3V3", "GND"),
+    ):
+        two(ref, value, a, b, fit="led-hand")
+    for i, key in enumerate(LED_ORDER, 1):
+        led(f"D{i+1}", "SK6812MINI-E", "RGB_SK6812MINI_E_Reverse",
+            {1: ("VDD", "LED_3V3", "power_in"), 2: ("DOUT", f"LED_OUT{i}" if i < 6 else None, "output"),
+             3: ("GND", "GND", "power_in"), 4: ("DIN", f"LED_IN{i}", "input")},
+            f"K{key}, chain position {i}; Adafruit 4960 10-pack")
+        two(f"R{i+22}", "470R", "LED_DATA" if i == 1 else f"LED_OUT{i-1}", f"LED_IN{i}", fit="led-hand")
+        two(f"C{i+24}", "100nF", "LED_3V3", "GND", fit="led-hand")
     return {"title": f"TMR half test coupon, rev {REV}", "components": out}
 
 
