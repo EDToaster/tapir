@@ -1,0 +1,102 @@
+name: TMR coupon
+
+on:
+  push:
+    branches: [main, 'ci/coupon-scratch*']
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: tmr-half/coupon
+
+jobs:
+  coupon:
+    name: Coupon fabrication and gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Build pinned KiCad image
+        run: sh tools/ci.sh image
+      - name: Generate schematic and BOM
+        run: sh tools/ci.sh generate-schematic
+      - name: Electrical rules (ERC)
+        run: sh tools/ci.sh erc
+      - name: Schematic to manifest and pinout
+        run: sh tools/ci.sh schematic-manifest
+      - name: Critical connections, values and DNP
+        run: sh tools/ci.sh critical-connections
+      - name: LED fault injections
+        run: sh tools/ci.sh led-faults
+      - name: Critical connection fault injections
+        run: sh tools/ci.sh critical-faults
+      - name: Generate routed two-layer PCB
+        run: sh tools/ci.sh generate-board
+      - name: Design rules (DRC)
+        run: sh tools/ci.sh drc
+      - name: PCB to schematic parity
+        run: sh tools/ci.sh parity
+      - name: Functional-only PCB silkscreen
+        run: sh tools/ci.sh base-silk
+      - name: Analog routing gates
+        run: sh tools/ci.sh analog
+      - name: Mechanical and drill gates
+        run: sh tools/ci.sh mechanical
+      - name: Build base fabrication files
+        run: sh tools/ci.sh export-fab
+      - name: CAM read-back
+        run: sh tools/ci.sh cam
+      - name: BOM identity
+        run: sh tools/ci.sh bom
+      - name: CPL identity and placement
+        run: sh tools/ci.sh cpl
+      - name: Base Gerber silkscreen
+        run: sh tools/ci.sh base-gerber-silk
+      - name: Render base board and schematic
+        run: sh tools/ci.sh render-base
+      - name: Plot and render decorative variants
+        run: sh tools/ci.sh variants
+      - name: Variant PCB silkscreen and keepouts
+        run: sh tools/ci.sh variant-silk
+      - name: Variant Gerber silkscreen
+        run: sh tools/ci.sh variant-gerber-silk
+      - name: Variant decorative ink width
+        run: sh tools/ci.sh variant-widths
+      - name: Variant non-silk layer identity
+        run: sh tools/ci.sh variant-layers
+      - name: Reproduce committed outputs
+        run: sh tools/ci.sh reproducibility
+      - name: Upload functional base outputs to GitHub
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tmr-coupon-functional
+          if-no-files-found: error
+          path: |
+            tmr-half/coupon/fab/*-gerbers.zip
+            tmr-half/coupon/fab/*.csv
+            tmr-half/coupon/bom.csv
+            tmr-half/coupon/docs/*.png
+      - name: Upload decorative outputs to GitHub
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tmr-coupon-decorative
+          if-no-files-found: error
+          path: |
+            tmr-half/coupon/build/variants/*/*-gerbers.zip
+            tmr-half/coupon/build/variants/*/*.png
+
+  zmk:
+    name: ZMK overlay compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Compile pinned nice!nano validation shield
+        run: sh tools/check_zmk.sh

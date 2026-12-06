@@ -1,26 +1,18 @@
 #!/usr/bin/python3
-"""Decorative silkscreen: a zoomed crop of the quadtree Truchet pattern on both sides.
-
-  python3 tools/silk_pattern.py    crop silkscreen-patterns/svg/03_quadtree_truchet.svg (repo root) into
-                                   build/silk-pattern.json, in board millimetres
-  apply(board, origin, size)       called by place_board.py inside KiCad's Python; trims the pattern
-                                   against the board and adds what is left to F.SilkS and B.SilkS
+"""Crop and overlay the repo-root Truchet arc SVG on a copy of the routed base.
 
 The pattern never wins against anything functional. The strokes are turned into filled areas, and
 everything within CLEAR of a pad, a hole, the courtyard of a soldered part, another silkscreen mark or
 the board edge is cut out of them. Slivers thinner than MIN_FEATURE and islands smaller than MIN_AREA
 or shorter than MIN_LENGTH are dropped, so what reaches the fab is ink it can print.
 """
-import json
 import math
 import re
+import xml.etree.ElementTree as ET
 from design import ROOT, uid
 
-SOURCE = ROOT.parent.parent / "silkscreen-patterns" / "svg" / "03_quadtree_truchet.svg"
-CROPPED = ROOT / "build" / "silk-pattern.json"
-ZOOM = 2.0                                  # source strokes 0.39 / 0.78 / 1.40 mm print at 0.78 / 1.56 / 2.80 mm
-CROP = {"F.SilkS": (90.0, 95.0), "B.SilkS": (300.0, 150.0)}   # top-left corner of each window in the source, mm
-W, H, RADIUS = 92.0, 50.0, 2.0              # board outline; place_board.py asserts these match its own
+SOURCE_DIR = ROOT.parent.parent / "silkscreen-patterns" / "svg"
+W, H, RADIUS = 92.0, 50.0, 2.0              # apply() checks these against the placement geometry
 CLEAR = 0.30                                # stroke edge to pads, holes, courtyards and other silkscreen
 TEXT_CLEAR = 0.45                           # stroke edge to the box around a text label
 EDGE_CLEAR = 0.60                           # stroke edge to the board edge
@@ -29,22 +21,54 @@ MIN_AREA, MIN_LENGTH = 4.0, 4.5             # smallest island kept: mm^2, and mm
 MIN_GAP = 1.0                               # channels between keepouts narrower than this stay empty
 ARC_ERROR = 0.005                           # chord error when curves become polygons
 OPEN_SEAT = ("ProMicro",)                  # switch courtyards keep both decorative and functional ink off the front seats
-ARC = re.compile(r'd="M\s*([-\d.]+),([-\d.]+) A\s*([-\d.]+),[-\d.]+ 0 0 ([01]) ([-\d.]+),([-\d.]+)"[^>]*?'
-                 r'stroke-width="([-\d.]+)"')
+ARC = re.compile(r'M\s*([-\d.]+),([-\d.]+) A\s*([-\d.]+),([-\d.]+) 0 0 ([01]) ([-\d.]+),([-\d.]+)')
+SVG = "{http://www.w3.org/2000/svg}"
 
 
-def crop():
+def source_arcs(source):
+    svg = ET.parse(SOURCE_DIR / source).getroot()
+    groups = svg.findall(f"{SVG}g")
+    if (svg.tag != SVG + "svg" or svg.get("viewBox") != "0 0 400.0 250.0"
+            or len(groups) != 1 or any(n.tag not in (SVG + "defs", SVG + "g") for n in svg)):
+        raise ValueError(f"{source}: expected the Truchet 400 × 250 mm source format")
+    group = groups[0]
+    if (set(group.attrib) - {"clip-path", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"}
+            or group.get("fill") != "none" or group.get("stroke-linecap") != "round"):
+        raise ValueError(f"{source}: unsupported SVG group styling")
+    found = []
+    for i, element in enumerate(group, start=1):
+        arc = ARC.fullmatch(element.get("d", ""))
+        if (element.tag != SVG + "path" or set(element.attrib) != {"d", "stroke-width"}
+                or not arc or float(arc[3]) != float(arc[4]) or float(arc[3]) <= 0):
+            raise ValueError(f"{source}: unsupported SVG path {i}; expected a circular arc")
+        x1, y1, radius, _, sweep, x2, y2 = arc.groups()
+        width = float(element.attrib["stroke-width"])
+        if not math.isfinite(width) or not 0 < width < 2 * float(radius) or (x1, y1) == (x2, y2):
+            raise ValueError(f"{source}: invalid geometry at path {i}")
+        found.append((x1, y1, radius, sweep, x2, y2, width))
+    if not found:
+        raise ValueError(f"{source}: no circular arcs")
+    return found
+
+
+def crop(spec):
     """Arcs as (centre x, centre y, radius, start angle, signed sweep, stroke width) in board mm."""
-    found = ARC.findall(SOURCE.read_text())
-    if len(found) < 1000:
-        raise ValueError(f"{SOURCE}: expected the pattern's arcs, parsed {len(found)}")
+    source = spec["source"]
+    if not re.fullmatch(r"[a-z0-9_]+\.svg", source):
+        raise ValueError(f"Invalid source basename: {source}")
+    found = source_arcs(source)
+    zoom = float(spec["zoom"])
+    if not math.isfinite(zoom) or zoom <= 0 or set(spec["crop"]) != {"F.SilkS", "B.SilkS"}:
+        raise ValueError(f"Invalid zoom or layer set: {spec}")
     out = {}
-    for layer, (ox, oy) in CROP.items():
+    for layer, (ox, oy) in spec["crop"].items():
+        if not (0 <= ox <= 400 - W / zoom and 0 <= oy <= 250 - H / zoom):
+            raise ValueError(f"{source}: crop for {layer} is outside 400 × 250 mm")
         arcs = []
         for x1, y1, r, sweep, x2, y2, width in found:
-            x1, y1, x2, y2 = ((float(x1) - ox) * ZOOM, (float(y1) - oy) * ZOOM,
-                              (float(x2) - ox) * ZOOM, (float(y2) - oy) * ZOOM)
-            r, half = float(r) * ZOOM, float(width) * ZOOM / 2
+            x1, y1, x2, y2 = ((float(x1) - ox) * zoom, (float(y1) - oy) * zoom,
+                              (float(x2) - ox) * zoom, (float(y2) - oy) * zoom)
+            r, half = float(r) * zoom, float(width) * zoom / 2
             dx, dy = x2 - x1, y2 - y1; chord = math.hypot(dx, dy)
             h = math.sqrt(max(r * r - chord * chord / 4, 0.0)) * (1 if sweep == "1" else -1)
             cx, cy = (x1 + x2) / 2 - h * dy / chord, (y1 + y2) / 2 + h * dx / chord
@@ -54,9 +78,7 @@ def crop():
             turn = (a1 - a0) % (2 * math.pi) if sweep == "1" else -((a0 - a1) % (2 * math.pi))
             arcs.append([round(v, 4) for v in (cx, cy, r, a0, turn, 2 * half)])
         out[layer] = arcs
-    CROPPED.parent.mkdir(exist_ok=True)
-    CROPPED.write_text(json.dumps({"source": SOURCE.name, "zoom": ZOOM, "crop": CROP, "arcs": out}))
-    print(CROPPED.name, {layer: len(a) for layer, a in out.items()}, "arcs near the board")
+    return out
 
 
 def keepouts(board, layer, origin):
@@ -107,7 +129,7 @@ def stroke(cx, cy, r, a, sweep, half):
             + run(r - half, cx, cy, b, -sweep) + run(half, cx + r * math.cos(a), cy + r * math.sin(a), a + math.pi, flip))
 
 
-def apply(board, origin, size, *, optical_windows=()):
+def apply(board, origin, size, spec, *, optical_windows, mask_boxes):
     """Add the trimmed pattern to both silkscreen layers. Call after every other silkscreen item exists."""
     import pcbnew as k
     assert size == (W, H, RADIUS), "silk_pattern.py and place_board.py disagree on the board outline"
@@ -128,14 +150,18 @@ def apply(board, origin, size, *, optical_windows=()):
         corner += [(cx + r * math.cos(math.radians(a0 + i * 5)), cy + r * math.sin(math.radians(a0 + i * 5))) for i in range(19)]
     inside = polygon(corner)
 
-    data = json.loads(CROPPED.read_text()); total = {}
-    for name, arcs in data["arcs"].items():
+    total = {}
+    for name, arcs in crop(spec).items():
         layer = {"F.SilkS": k.F_SilkS, "B.SilkS": k.B_SilkS}[name]
         rects, circles = keepouts(board, layer, origin); blocked = k.SHAPE_POLY_SET()
         # A milled window is a board edge. Keep a little margin over the
         # plotted 0.30 mm requirement, including at the rounded corners.
         rects.extend((x-w/2-.40, y-h/2-.40, x+w/2+.40, y+h/2+.40)
                      for x,y,w,h in optical_windows)
+        # Conservative rectangles from actual Gerber mask openings (Y is inverted from KiCad).
+        for x0, y0, x1, y1 in mask_boxes[name[0]]:
+            rects.append((x0-origin[0]-CLEAR, -y1-origin[1]-CLEAR,
+                          x1-origin[0]+CLEAR, -y0-origin[1]+CLEAR))
         for x0, y0, x1, y1 in rects:
             blocked.BooleanAdd(polygon(((x0, y0), (x1, y0), (x1, y1), (x0, y1))))
         for x, y, radius in circles:
@@ -160,7 +186,3 @@ def apply(board, origin, size, *, optical_windows=()):
             n += 1; area += size_mm2
         total[name] = f"{n} areas, {area:.0f} mm2"
     return total
-
-
-if __name__ == "__main__":
-    crop()

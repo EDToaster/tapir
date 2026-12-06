@@ -37,14 +37,8 @@ def run(*args):
     subprocess.run(["kicad-cli", *map(str, args)], check=True, stdout=subprocess.DEVNULL)
 
 
-def make_gerbers():
-    sch, pcb = ROOT / (STEM + ".kicad_sch"), ROOT / (STEM + ".kicad_pcb")
+def make_gerbers(pcb, plots, archive):
     assert subprocess.check_output(["kicad-cli", "version"], text=True).strip() == "10.0.8"
-    reports = ROOT / "reports"; reports.mkdir(exist_ok=True)
-    run("sch", "erc", "--severity-all", "--exit-code-violations", "-o", reports / "erc.rpt", sch)
-    run("pcb", "drc", "--schematic-parity", "--all-track-errors", "--severity-all", "--exit-code-violations",
-        "--format", "json", "-o", reports / "drc.json", pcb)
-    plots = FAB / "gerbers"
     if plots.exists():
         for f in plots.iterdir():
             f.unlink()
@@ -77,7 +71,6 @@ def make_gerbers():
         stable = re.sub(rb"(?m)^(G04 Created by KiCad \(PCBNEW [^)]+\)) date [^*\r\n]*\*", rb"\1*", stable)
         stable = re.sub(rb"(?m)^(; DRILL file .*?) date [^\r\n]*", rb"\1", stable)
         f.write_bytes(stable)
-    archive = FAB / f"{NAME}-gerbers.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(plots.iterdir()):
             info = zipfile.ZipInfo(f.name, date_time=(2026, 11, 27, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED
@@ -167,8 +160,11 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--placed"]:
         # For developing and testing the rotation gate without routing or a fabrication export.
         make_placement(k.LoadBoard(str(ROOT / "build" / (STEM + ".kicad_pcb"))))
-    else:
-        make_gerbers()
-        board = k.LoadBoard(str(ROOT / (STEM + ".kicad_pcb")))
+    elif not sys.argv[1:]:
+        pcb = ROOT / (STEM + ".kicad_pcb")
+        make_gerbers(pcb, FAB / "gerbers", FAB / f"{NAME}-gerbers.zip")
+        board = k.LoadBoard(str(pcb))
         make_placement(board)
         native(board)
+    else:
+        raise SystemExit("usage: export_fab.py [--placed]")

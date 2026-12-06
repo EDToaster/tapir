@@ -1,0 +1,14 @@
+[
+  {
+    "id": "truchet-offset",
+    "source": "03_quadtree_truchet.svg",
+    "zoom": 2.0,
+    "crop": {"F.SilkS": [90.0, 95.0], "B.SilkS": [300.0, 150.0]}
+  },
+  {
+    "id": "truchet-cross",
+    "source": "03_quadtree_truchet.svg",
+    "zoom": 2.0,
+    "crop": {"F.SilkS": [235.0, 60.0], "B.SilkS": [135.0, 180.0]}
+  }
+]

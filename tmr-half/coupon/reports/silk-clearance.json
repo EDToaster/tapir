@@ -1,16 +1,10 @@
 {
  "layers": {
   "F.Silkscreen": {
-   "areas": 20,
-   "ink_mm2": 247.5,
-   "nearest_pad_hole_or_mark_mm": 0.299,
-   "nearest_board_edge_mm": 0.625
+   "areas": 0
   },
   "B.Silkscreen": {
-   "areas": 20,
-   "ink_mm2": 287.6,
-   "nearest_pad_hole_or_mark_mm": 0.298,
-   "nearest_board_edge_mm": 0.625
+   "areas": 0
   }
  },
  "pass": true

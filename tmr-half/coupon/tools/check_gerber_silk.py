@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read the plotted silk back; check stroke apertures, edge, and empty switch seats."""
+import argparse
 import json
 from pathlib import Path
 
@@ -60,8 +61,12 @@ def check(plots, native):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plots", type=Path, default=ROOT / "fab" / "gerbers")
+    parser.add_argument("--report", type=Path, default=ROOT / "reports" / "gerber-silk.json")
+    args = parser.parse_args()
     native = json.loads((ROOT / "build" / "native.json").read_text())
-    report = check(ROOT / "fab" / "gerbers", native)
-    (ROOT / "reports" / "gerber-silk.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    report = check(args.plots, native)
+    args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print("Gerber silk:", json.dumps(report))
     raise SystemExit(0 if report["passed"] else 1)

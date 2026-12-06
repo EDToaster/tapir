@@ -80,7 +80,7 @@ J3 is an exposed bench header, without added ESD protection or a fuse. Clip grou
 | Mounting | Four M2 holes at 3 mm from each corner |
 | Antenna | No copper on either layer under the controller's antenna end |
 | Battery | J1 opens toward the bottom edge. S1's lever extends 1.00 mm past the edge and its body stops 0.50 mm short (nominal drawing geometry). |
-| Decoration | Quadtree Truchet pattern on both silkscreen layers, see [Decorative silkscreen](#decorative-silkscreen) |
+| Decoration | Functional-only base; two optional [decorative silkscreen variants](#decorative-silkscreen) |
 
 Run T1 on the nominal 1.2 mm coupon only. Gateron shows the sensor under a 1.20 mm PCB beside a 1.20 ± 0.05 mm mechanical dimension ([KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf), **drawing**). JLCPCB's [rigid PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities) list ±10% thickness tolerance at 1.0 mm and above, so measure the bare edge of each finished board. Dry-fit everything. Check that the switch bodies sit flat, header pins protrude far enough to solder, locator pegs do not foul the mounts and M2 screws engage without bottoming out. Retention without a plate is still untested.
 
@@ -135,7 +135,7 @@ The full list with part numbers is [bom.csv](bom.csv). The files JLCPCB needs ar
 
 | Refs | Part | LCSC | JLC class |
 | --- | --- | --- | --- |
-| U1–U6 | TI DRV5055A3QDBZR, DBZ SOT-23 | [C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) | Extended |
+| U1–U6 | TI DRV5055A3QDBZR, DBZ SOT-23 | [C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) (reference) | Extended (legacy) |
 | U7, U8 | TI CD74HC4067SM96, SSOP-24 | [C98457](https://www.lcsc.com/product-detail/C98457.html) | Extended |
 | Q1–Q3 | AO3401A P-MOSFET, SOT-23 | C15127 | Basic |
 | J1 | JST S2B-PH-SM4-TB(LF)(SN) | C295747 | Extended |
@@ -159,40 +159,35 @@ You supply and fit by hand:
 
 ### Sensor stock
 
-The owner reported 6,027 pieces at about $0.52 each at the last [JLCPCB C266128](https://jlcpcb.com/partdetail/TexasInstruments-DRV5055A3QDBZR/C266128) check. That snapshot does not reserve stock or include Extended fees. Each assembled coupon needs six plus any assembly allowance. Verify the live part choice and quote before release. If hand fitting instead, deselect U1–U6 in the assembly order and use the exact [LCSC C266128](https://www.lcsc.com/product-detail/Magnetic-Sensors_Texas-Instruments-DRV5055A3QDBZR_C266128.html) or the same TI MPN from another distributor. Source risk remains: one silicon supplier and one qualified gain/package. Check the exact marking and orientation before soldering.
+D21 calls for hand fitting six TI `DRV5055A3QDBZR` sensors. [DigiKey Canada 296-50467-1-ND](https://www.digikey.ca/en/products/detail/texas-instruments/DRV5055A3QDBZR/8567409) lists the exact MPN in cut tape. C266128 is a legacy JLCPCB/LCSC reference retained in the existing assembly files, not a D21 assembly instruction. Verify stock and allow for spares before release. There is one silicon supplier and one qualified gain/package; check markings and orientation before soldering.
 
 [MDT TMR2617S-AAC-0.500-500 / C55130211](https://jlcpcb.com/partdetail/58850683-TMR2617S_AAC_0_500500/C55130211) was the original D6 choice. It showed zero stock at JLCPCB and LCSC on 2026-11-27, and JLCPCB denied the owner's preorder. Keep it as a documented alternate if sourcing recovers. It needs its own assembly and calibration review before use; do not substitute it in this Hall build. See [D6 and D20](../design-decisions.md#hall-substitution) for the package and transfer-function evidence.
 
 ### Decorative silkscreen
 
-Both sides carry a crop of the [quadtree Truchet pattern](../../silkscreen-patterns/) (pattern 03), enlarged so the lines print thicker. It is cosmetic and connects to nothing.
-
-| Item | Value |
-| --- | --- |
-| Source | `silkscreen-patterns/svg/03_quadtree_truchet.svg`, 400 × 250 mm |
-| Zoom | 2×, so the board shows a 46 × 25 mm window of the source |
-| Window, top side | Top-left corner at (90, 95) mm in the source |
-| Window, bottom side | Top-left corner at (300, 150) mm in the source |
-| Stroke widths | 0.78, 1.56 and 2.80 mm (source strokes 0.39, 0.78 and 1.40 mm, **drawing**) |
-| Ink | 247.5 mm² in 20 areas on top, 392.2 mm² in 24 areas on the bottom (generated-board measurement) |
+The committed board carries functional silkscreen only, including polarity, pin 1,
+LED orientation, labels and the order-number placeholder. Two optional build-time
+variants, `truchet-offset` and `truchet-cross`, apply separate crops of the
+[quadtree Truchet pattern](../../silkscreen-patterns/) to both sides. Each has its
+own fabrication ZIP and renders. No ordering default has been chosen.
 
 Every functional mark takes priority over the pattern. [tools/silk_pattern.py](tools/silk_pattern.py) turns the strokes into filled areas and cuts away anything closer than these distances:
 
 | Kept clear of | Distance (**allowance**) |
 | --- | --- |
-| Pads, holes, part courtyards and silkscreen lines | 0.30 mm |
+| Pads, holes, part courtyards, mask opening bounds and silkscreen lines | 0.30 mm |
 | Text labels | 0.45 mm around the label's box |
 | Board edge | 0.60 mm |
 | M2 mounting holes | The 5.1 mm screw-head courtyard plus 0.30 mm, on both sides |
 
-Gaps between keepouts narrower than 1.0 mm stay empty. Leftover pieces thinner than 0.30 mm, smaller than 4 mm² or shorter than 4.5 mm are dropped. [tools/check_silk.py](tools/check_silk.py) measures the decorative ink on the routed board: 0.299 mm from the closest pad, hole or mark (the 0.30 mm target less polygon rounding) and 0.625 mm from the board edge ([decoration report](reports/silk-clearance.json)). The plotted legend as a whole comes within 0.345 mm on top and 0.425 mm on the bottom ([Gerber read-back](reports/gerber-silk.json)).
-
-Two things to know:
-
-- The six front 14 × 14 mm seating squares exclude all legend ink. The LED cues are outside them.
-- Vias are tented. The [silk read-back report](reports/gerber-silk.json) measures 10 via holes under plotted ink on the top and 18 on the bottom.
-
-To change the look, edit `ZOOM` or `CROP` in `silk_pattern.py` and run `tools/build.sh`. Copper is untouched, so no reroute is needed.
+Gaps between keepouts narrower than 1.0 mm stay empty. Leftover pieces smaller
+than 4 mm² or shorter than 4.5 mm are dropped, and the generator screens for
+0.30 mm local width (**allowance**). The six front 14 × 14 mm seating squares
+exclude all legend ink, and LED windows also exclude decoration. Vias are tented;
+the [base Gerber read-back](reports/gerber-silk.json) records ink over their holes.
+Edit [the variant config](tools/silk-variants.json) and run `tools/build.sh` to
+change the artwork without editing routing. [Coupon CI](CI.md) checks each variant
+and verifies that every non-silkscreen fabrication file matches the base.
 
 ## Fabrication release at JLCPCB
 
@@ -343,8 +338,11 @@ D6, D7 and D8 can stay unconfigured: the board's resistors enable the muxes and 
 Everything is generated from [tools/design.py](tools/design.py) (parts and nets) and [tools/place_board.py](tools/place_board.py) (positions).
 
 ```sh
-CAM_PYTHON=/path/to/venv/bin/python tools/build.sh  # uses the checked-in routing
+tools/build.sh  # Docker; uses the checked-in routing
+sh tools/ci.sh reproducibility  # match a commit's generated base files
 ```
+
+See [Coupon CI](CI.md) for individual gate commands and downloadable artifacts.
 
 | Step | Tool | Gate |
 | --- | --- | --- |

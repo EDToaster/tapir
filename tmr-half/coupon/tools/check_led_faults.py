@@ -37,18 +37,22 @@ design.circuit = lambda: manifest
 with tempfile.TemporaryDirectory() as temp:
     modified = Path(temp) / "fault.xml"
     document.write(modified, encoding="utf-8")
-    sys.argv[1] = str(modified)
+    sys.argv[1:] = [str(modified)]
     runpy.run_path("tools/check_schematic.py", run_name="__main__")
 '''
 
 
-if __name__ == "__main__":
-    for label, changes in CASES:
-        result = subprocess.run([sys.executable, "-c", DRIVER, sys.argv[1], repr(changes)],
+def verify(netlist, cases, group):
+    for label, changes in cases:
+        result = subprocess.run([sys.executable, "-c", DRIVER, netlist, repr(changes)],
                                 env={"PYTHONPATH": "tools"}, text=True, capture_output=True)
         expected = [f"CRITICAL CONNECTION {ref}.{pin}:" for ref, pin, _, _ in changes]
         if (result.returncode != 1 or any(marker not in result.stdout for marker in expected)
                 or "MISMATCH (" in result.stdout):
             raise SystemExit(f"{label} was not rejected by the independent fixture:\n{result.stdout}{result.stderr}")
-        print(f"LED fault injection ({label}): rejected by independent fixture: "
+        print(f"{group} fault injection ({label}): rejected by independent fixture: "
               + ", ".join(f"{ref}.{pin}" for ref, pin, _, _ in changes))
+
+
+if __name__ == "__main__":
+    verify(sys.argv[1], CASES, "LED")

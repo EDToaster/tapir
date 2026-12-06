@@ -1,2 +1,4 @@
 gerbonara==1.6.3
+numpy==2.4.4
+pillow==12.2.0
 shapely==2.2.0
