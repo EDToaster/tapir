@@ -152,7 +152,7 @@ def reverse_led():
 
 
 def rgb():
-    # OPSCO rev 02 p.4, optical-face view: 1/2 left, 4/3 right.
+    # OPSCO rev 02 p. 4, rear view: KiCad's backside flip restores the lens-side pin order through the PCB.
     # Component side sees the back; the board's TOP_BOTTOM flip restores optical view.
     s = header("RGB_SK6812MINI_E_Reverse", "Adafruit 4960 OPSCO SK6812MINI-E reverse mount", "smd")
     for pin, x, y in ((1, -2.80, .76), (2, -2.80, -.76), (3, 2.80, -.76), (4, 2.80, .76)):

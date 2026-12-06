@@ -4,7 +4,7 @@
 # Needs docker (kicad/kicad:10.0.8), python3, rsvg-convert, gerbonara 1.6.3 and Shapely 2 for readback
 # (CAM_PYTHON, default python3). Stops at the first failing step.
 set -eu
-[ "$#" -eq 0 ] || { echo "Usage: tools/build.sh (explicitly capture new routing before building)" >&2; exit 2; }
+[ "$#" -eq 0 ] || { echo "Usage: tools/build.sh (no arguments; replays the checked-in copper)" >&2; exit 2; }
 here=$(cd "$(dirname "$0")/.." && pwd); cd "$here"
 k=tools/kicad.sh
 mkdir -p build reports docs routing

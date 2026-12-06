@@ -26,7 +26,7 @@ State as of 2026-11-28: the third independent review pass (at commit `764da23`) 
 | Sensor power | Switched rail; validate pulsing for battery (D9) | Proposed | The Hall build's always-on draw is much higher than the original TMR estimate |
 | Test coupon | 2 × 3 keys before the full board (D10) | Proposed | Field strength, settling, noise and pulsing are all unmeasured |
 | Test firmware | Small bare-metal program for timing tests (D11) | Proposed | ZMK cannot do microsecond delays or drive the rail pins |
-| Thickness | Compare 1.2 mm and 1.6 mm coupons (D12) | Proposed | Gateron's drawing uses 1.2 mm; Partial-Gauss used 1.6 mm |
+| Thickness | Build only the nominal 1.2 mm bare D21 coupon (D12) | Proposed | The earlier two-thickness test is superseded; Gateron's drawing uses 1.2 mm |
 | Battery input | Series P-FET, reversed-polarity LED, 300 mA slide switch (D13, D15) | Proposed | Found in review, see [Battery path](#battery-path) |
 | Rail control pins | P0 pins on the full board (D14) | Proposed | P1.04 is a low-frequency-only pin |
 | Mux channel order | Grounded inputs between live keys on the coupon (D16) | Proposed | Lets the route keep analog and address lines apart |
@@ -38,7 +38,7 @@ State as of 2026-11-28: the third independent review pass (at commit `764da23`) 
 
 **A sensor that does not need programming.** Most linear TMR parts are programmed to order. The TMR2617S-AAC-0.500-500 is a stock build with its sensitivity (0.5 mV/V/Gs) and offset (50 % of VCC) set at the factory, and its SOT-23-3 pinout (1 VCC, 2 OUT, 3 GND) matches the Hall sensor Partial-Gauss used ([MDT datasheet](https://www.dowaytech.com/en/res/202408/21/dd53d68876041b0f.pdf), **drawing**). The 0.75 build would give more signal but clips near 600 Gs.
 
-**Board thickness was decided on a wrong statement.** D5 originally said Partial-Gauss was the only placement with a published field figure, so the board was fixed at 1.6 mm. The reviewer read the [Gateron KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf) and found the vendor's own reference: sensor under a 1.20 mm board, 75 ± 10 Gs at rest and 680 ± 70 Gs bottomed. Partial-Gauss reports about 400 G through 1.6 mm with a different sensor and no rest reading. The fix was to correct D5's evidence, keep the placement, and make thickness a question the coupon answers (order both, compare in T1).
+**Board thickness was decided on a wrong statement.** D5 originally said Partial-Gauss was the only placement with a published field figure, so the board was fixed at 1.6 mm. The reviewer read the [Gateron KS-33D drawing, p. 7](https://www.gateron.com/u_file/2603/10/file/GATERONLowProfileMagneticJadeProSwitch-KS-33DD10B060NW-D276.pdf) and found the vendor's own reference: sensor under a 1.20 mm board, 75 ± 10 Gs at rest and 680 ± 70 Gs bottomed. Partial-Gauss reports about 400 G through 1.6 mm with a different sensor and no rest reading. The fix was to correct D5's evidence, keep the placement, and initially propose testing both thicknesses. D12 now scopes T1 to the nominal 1.2 mm bare D21 coupon; the original comparison is historical.
 
 - The worst case of 750 Gs still fits: the 0.500-500 build swings 45 % of VCC either side of mid-scale, which is about 900 Gs, leaving roughly 150 Gs.
 - The two published figures cannot be divided to predict a gain. They come from different sensors and stacks. Travel swing at 1.2 mm is 680 − 75 = 605 Gs nominal, about 1.0 V at 3.3 V.
