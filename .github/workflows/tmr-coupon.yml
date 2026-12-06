@@ -44,6 +44,8 @@ jobs:
         run: sh tools/ci.sh critical-faults
       - name: Generate and verify DigiKey USB-only and battery BOMs
         run: sh tools/ci.sh digikey-boms
+      - name: DigiKey two-board golden quantities and identities
+        run: sh tools/ci.sh digikey-bom-golden
       - name: DigiKey BOM fault controls
         run: sh tools/ci.sh digikey-bom-faults
       - name: Generate routed two-layer PCB

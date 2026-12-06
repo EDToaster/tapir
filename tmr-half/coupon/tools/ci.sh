@@ -10,7 +10,19 @@ pcb=tmr-coupon.kicad_pcb
 sch=tmr-coupon.kicad_sch
 netlist=build/netlist.xml
 
-case "$1" in
+require_digikey_inputs() {
+    instruction=$1
+    shift
+    for file in "$@"; do
+        if [ ! -s "$file" ]; then
+            printf '%s: missing or empty %s. Run %s first.\n' "$stage" "$file" "$instruction" >&2
+            exit 1
+        fi
+    done
+}
+
+stage=$1
+case "$stage" in
     image)
         docker build --platform linux/amd64 -t "$TAPIR_KICAD_IMAGE" -f tools/ci.Dockerfile tools
         ;;
@@ -44,9 +56,16 @@ case "$1" in
         "$k" python3 tools/check_critical_faults.py "$netlist"
         ;;
     digikey-boms)
+        require_digikey_inputs 'sh tools/ci.sh generate-schematic' build/digikey-schematic.csv "$netlist"
         "$k" python3 tools/digikey_bom.py
         ;;
+    digikey-bom-golden)
+        require_digikey_inputs 'sh tools/ci.sh digikey-boms' fab/digikey-bom-usb-only.csv fab/digikey-bom-with-battery.csv
+        "$k" python3 tools/check_digikey_golden.py
+        ;;
     digikey-bom-faults)
+        require_digikey_inputs 'sh tools/ci.sh generate-schematic' build/digikey-schematic.csv "$netlist"
+        require_digikey_inputs 'sh tools/ci.sh digikey-boms' fab/digikey-bom-usb-only.csv fab/digikey-bom-with-battery.csv
         "$k" python3 tools/test_digikey_bom.py
         ;;
     generate-board)

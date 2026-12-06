@@ -8,13 +8,17 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 NAMES = ("digikey-bom-usb-only.csv", "digikey-bom-with-battery.csv")
 HEADER = ("Quantity", "Digi-Key Part Number", "Manufacturer Part Number", "Description",
-          "Customer Reference", "Per-build Need (pieces)", "Notes")
+          "Reference Designator", "Customer Reference", "Per-build Need (pieces)", "Notes")
 SIDE_KEYS = ("Ref", "MPN", "DNP")
+STANDARD_BOARDS = 2
+CUSTOMER_REFERENCE_LIMIT = 40
+DESIGNATOR_LIMIT = 255
 
 
 @dataclass(frozen=True)
@@ -46,9 +50,12 @@ def load_parts(path):
         part = Part(row["mpn"], row["digikey_pn"], row["description"],
                     int(row["pieces_per_unit"]), int(row["order_multiple"]), int(row["spares"]), row["notes"])
         if (not part.mpn or not part.pn.endswith("-ND") or not part.description
-                or not row["listing"].startswith("https://www.digikey.ca/")
                 or min(part.pack, part.multiple, part.spares) < 1 or part.pn in seen_pn):
             raise ValueError(f"invalid or duplicate DigiKey listing: {part.pn}")
+        listing = urlsplit(row["listing"])
+        product = re.fullmatch(r"/en/products/detail/[^/]+/([^/]+)/[0-9]+/?", unquote(listing.path))
+        if (listing.scheme, listing.netloc) != ("https", "www.digikey.ca") or not product or product[1] != part.mpn:
+            raise ValueError(f"DigiKey listing URL must be a Canadian product detail for MPN {part.mpn}: {row['listing']}")
         seen_pn.add(part.pn)
         for key in [part.mpn, *row["schematic_aliases"].split()]:
             if key in parts:
@@ -121,15 +128,24 @@ def ref_order(ref):
     return prefix, int(num)
 
 
+def check_reference_length(field, value, limit):
+    if not value or len(value) > limit:
+        raise ValueError(f"{field} must have 1–{limit} characters (got {len(value)}): {value}")
+
+
 def rows(fitted, omitted, boards):
     groups = defaultdict(list)
     for ref, part in fitted.items():
         if ref not in omitted:
             groups[part].append(ref)
     for part, refs in sorted(groups.items(), key=lambda entry: min(map(ref_order, entry[1]))):
+        refs.sort(key=ref_order)
         need = len(refs) * boards
+        designators, customer_ref = "/".join(refs), f"TMR-{refs[0]}"
+        check_reference_length("Reference Designator", designators, DESIGNATOR_LIMIT)
+        check_reference_length("Customer Reference", customer_ref, CUSTOMER_REFERENCE_LIMIT)
         yield (part.order_quantity(need), part.pn, part.mpn, part.description,
-               "/".join(sorted(refs, key=ref_order)), need, part.notes)
+               designators, customer_ref, need, part.notes)
 
 
 def verify_outputs(output, fitted, battery, boards):
@@ -137,7 +153,10 @@ def verify_outputs(output, fitted, battery, boards):
     for name in NAMES:
         seen, suppliers = set(), set()
         for row in read_csv(output / name, HEADER):
-            refs = row["Customer Reference"].split("/")
+            designators = row["Reference Designator"]
+            check_reference_length("Reference Designator", designators, DESIGNATOR_LIMIT)
+            check_reference_length("Customer Reference", row["Customer Reference"], CUSTOMER_REFERENCE_LIMIT)
+            refs = designators.split("/")
             pn = row["Digi-Key Part Number"]
             if len(set(refs)) != len(refs) or seen.intersection(refs) or pn in suppliers:
                 raise ValueError(f"{name}: duplicate refs or DigiKey PN: {refs}")
@@ -157,32 +176,35 @@ def verify_outputs(output, fitted, battery, boards):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--boards", type=int, default=2)
+    parser.add_argument("--boards", type=int, help="custom board count (default: 2)")
     parser.add_argument("--bom", type=Path, default=ROOT / "build" / "digikey-schematic.csv")
     parser.add_argument("--netlist", type=Path, default=ROOT / "build" / "netlist.xml")
-    parser.add_argument("--output", type=Path, default=ROOT / "fab")
+    parser.add_argument("--output", type=Path, help="default: fab/ for a standard run, build/digikey-N for --boards")
     args = parser.parse_args()
-    if args.boards < 1:
+    boards = STANDARD_BOARDS if args.boards is None else args.boards
+    if boards < 1:
         parser.error("--boards must be positive")
+    standard_output = ROOT / "fab"
+    output = args.output or (standard_output if args.boards is None else ROOT / "build" / f"digikey-{boards}")
+    if boards != STANDARD_BOARDS and output.resolve() == standard_output.resolve():
+        parser.error("fab/ is reserved for the standard two-board BOMs; choose an output under build/")
     try:
         options = json.loads((TOOLS / "bom-options.json").read_text())
         fitted = fitted_parts(args.bom, load_parts(TOOLS / "digikey-parts.csv"), options["not_purchased"])
         verify_schematic_coverage(args.bom, args.netlist)
         group = battery_group(options, fitted, args.netlist)
-        args.output.mkdir(parents=True, exist_ok=True)
-        counts = []
-        for name, omitted in zip(NAMES, (group, set())):
-            with (args.output / name).open("w", newline="", encoding="utf-8") as f:
+        lists = [list(rows(fitted, omitted, boards)) for omitted in (group, set())]
+        output.mkdir(parents=True, exist_ok=True)
+        for name, lines in zip(NAMES, lists):
+            with (output / name).open("w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f, lineterminator="\n")
                 writer.writerow(HEADER)
-                lines = list(rows(fitted, omitted, args.boards))
                 writer.writerows(lines)
-                counts.append(len(lines))
-        verify_outputs(args.output, fitted, group, args.boards)
-    except (ValueError, KeyError, ET.ParseError) as e:
+        verify_outputs(output, fitted, group, boards)
+    except (ValueError, KeyError, ET.ParseError, OSError) as e:
         parser.exit(1, f"DigiKey BOM: {e}\n")
-    print(f"DigiKey BOMs ({args.boards} boards): {counts[0]} USB-only lines, "
-          f"{counts[1]} battery lines; exact battery delta {sorted(group, key=ref_order)}")
+    print(f"DigiKey BOMs ({boards} boards): {len(lists[0])} USB-only lines, "
+          f"{len(lists[1])} battery lines; exact battery delta {sorted(group, key=ref_order)}")
 
 
 if __name__ == "__main__":

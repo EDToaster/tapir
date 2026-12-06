@@ -223,17 +223,21 @@ Quantity is the number of DigiKey selling units, rounded up to the configured
 order increment after adding at least one spare piece per line (**allowance**).
 The Adafruit 4960 line is in 10-packs: 12 pixels needed for two boards, so
 the list calls for two packs. Per-build Need is the actual piece count for
-all boards before spares. For DigiKey My Lists, map Quantity, Digi-Key Part
-Number and Customer Reference; do not map Per-build Need as the order quantity.
+all boards before spares. In DigiKey myLists, map Quantity and Digi-Key Part
+Number to their matching fields, Reference Designator to the
+[Reference Designator field](https://forum.digikey.com/t/mylists-reference-designator-character-limit/35801),
+and Customer Reference (a short line ID capped at 40 characters) to Customer
+Reference. Do not map Per-build Need as the order quantity.
 Recheck stock and price at order time. The notes flag the single-source
 Adafruit pack and obsolete S1; neither list is a purchase authorization.
 
 From `tmr-half/coupon`, regenerate standard lists with
 `sh tools/ci.sh generate-schematic && sh tools/ci.sh digikey-boms`, or run
 `tools/build.sh` to rebuild everything. For another board count, run
-`tools/kicad.sh python3 tools/digikey_bom.py --boards 3 --output build/digikey-3`
-after the schematic export. Use an output directory under `build/` to leave
-the tracked two-board lists unchanged.
+`tools/kicad.sh python3 tools/digikey_bom.py --boards 3`
+after the schematic export. Explicit board counts default to `build/digikey-N`
+instead of the tracked `fab/` lists. Use `--output` to choose another directory;
+`fab/` is reserved for two-board lists.
 
 ## Assembly and bring-up
 
