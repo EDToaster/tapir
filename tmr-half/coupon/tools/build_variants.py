@@ -29,6 +29,28 @@ def specs():
     return variants
 
 
+def variant_outputs():
+    """Return config-ordered outputs; do not silently check a partial or stale build."""
+    names = [spec["id"] for spec in specs()]
+    found = {entry.name for entry in VARIANTS.iterdir()}
+    if found != set(names):
+        raise SystemExit(f"Variant outputs differ from config: missing {sorted(set(names)-found)}, extra {sorted(found-set(names))}")
+    for name in names:
+        directory = VARIANTS / name
+        svgs = {f.name for f in directory.glob("*-decoration.svg") if f.is_file()}
+        if svgs != {"F-decoration.svg", "B-decoration.svg"}:
+            raise SystemExit(f"{name}: expected exactly two decoration SVGs, got {sorted(svgs)}")
+        for path in (directory / f"{STEM}.kicad_pcb", directory / f"{NAME}-{name}-gerbers.zip",
+                     directory / "board-top.png", directory / "board-bottom.png"):
+            if not path.is_file():
+                raise SystemExit(f"{name}: missing variant output {path.name}")
+        expected = {f"{NAME}-{name}-gerbers.zip", "board-top.png", "board-bottom.png"}
+        publishable = {p.name for p in directory.iterdir() if p.suffix in {".zip", ".png"}}
+        if publishable != expected:
+            raise SystemExit(f"{name}: unexpected publishable variant outputs: {sorted(publishable-expected)}")
+        yield directory
+
+
 def mask_boxes():
     result = {}
     for side, extension in (("F", "gts"), ("B", "gbs")):

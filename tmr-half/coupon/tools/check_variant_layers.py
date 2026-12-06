@@ -2,7 +2,7 @@
 """Compare all nine non-silk members of each independently plotted Gerber archive."""
 from zipfile import ZipFile
 
-from build_variants import VARIANTS, specs
+from build_variants import variant_outputs
 from design import ROOT, STEM
 from export_fab import NAME
 
@@ -23,9 +23,9 @@ def contents(path):
 
 def main():
     base = contents(ROOT / "fab" / f"{NAME}-gerbers.zip")
-    for spec in specs():
-        name = spec["id"]
-        variant = contents(VARIANTS / name / f"{NAME}-{name}-gerbers.zip")
+    for directory in variant_outputs():
+        name = directory.name
+        variant = contents(directory / f"{NAME}-{name}-gerbers.zip")
         for layer in sorted(REQUIRED - SILK):
             if base[layer] != variant[layer]:
                 raise SystemExit(f"{name}: non-silkscreen member differs from base: {layer}")

@@ -1,4 +1,5 @@
-gerbonara==1.6.3
-numpy==2.4.4
-pillow==12.2.0
-shapely==2.2.0
+# Hashes for the pinned image's CPython 3.13 / linux-amd64 wheels.
+gerbonara==1.6.3 --hash=sha256:fccf782acdc98e80e3a418b7ed57d35c4f6ac7a8bc5e5d3ddc48bdd870919be2
+numpy==2.4.4 --hash=sha256:c901b15172510173f5cb310eae652908340f8dede90fff9e3bf6c0d8dfd92f83
+pillow==12.2.0 --hash=sha256:eedf4b74eda2b5a4b2b2fb4c006d6295df3bf29e459e198c90ea48e130dc75c3
+shapely==2.2.0 --hash=sha256:f340e7f99aaee3df5acd6b247cddf723051a7c93d1e1ef09025b80d84e4c0ded

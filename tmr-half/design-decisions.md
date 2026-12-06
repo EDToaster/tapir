@@ -4,7 +4,7 @@ Status values: **Decided** means the owner chose it and other work should build 
 
 Evidence tags follow the repo convention. **Drawing** values come from a manufacturer document or the referenced design file. **Measured** values say who measured what. **Allowance** values are assumptions that still need checking.
 
-Last updated 2026-11-28.
+Last updated 2026-12-05.
 
 ## Decision log
 

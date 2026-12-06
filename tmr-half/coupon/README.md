@@ -183,8 +183,12 @@ Every functional mark takes priority over the pattern. [tools/silk_pattern.py](t
 Gaps between keepouts narrower than 1.0 mm stay empty. Leftover pieces smaller
 than 4 mm² or shorter than 4.5 mm are dropped, and the generator screens for
 0.30 mm local width (**allowance**). The six front 14 × 14 mm seating squares
-exclude all legend ink, and LED windows also exclude decoration. Vias are tented;
-the [base Gerber read-back](reports/gerber-silk.json) records ink over their holes.
+exclude all legend ink, and LED windows also exclude decoration. The
+[base Gerber read-back](reports/gerber-silk.json) records functional ink over
+tented vias. The variant read-back counts extra art intersecting tented vias:
+`truchet-offset` 15 front / 10 back and `truchet-cross` 12 front / 10 back
+(**measured**, plotted geometry). Non-via drills and any via with a mask
+opening on that side are protected; only verified tented vias are exempt.
 Edit [the variant config](tools/silk-variants.json) and run `tools/build.sh` to
 change the artwork without editing routing. [Coupon CI](CI.md) checks each variant
 and verifies that every non-silkscreen fabrication file matches the base.

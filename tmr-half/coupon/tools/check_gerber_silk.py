@@ -14,11 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 MIN_STROKE, MIN_TEXT, MIN_EDGE = 0.15, 1.0, 0.30
 
 
-def check(plots, native):
+def check(plots, native, *, load=None):
     result, problems = {}, []
-    outline = outline_polygon(GerberFile.open(plots / "tmr-coupon-Edge_Cuts.gm1"))
+    if load is None:
+        def load(suffix):
+            return GerberFile.open(plots / f"tmr-coupon-{suffix}")
+    outline = outline_polygon(load("Edge_Cuts.gm1"))
     for side, extension in (("F", "gto"), ("B", "gbo")):
-        artwork = GerberFile.open(plots / f"tmr-coupon-{side}_Silkscreen.{extension}")
+        artwork = load(f"{side}_Silkscreen.{extension}")
         widths, dark = [], []
         for o in artwork.objects:
             # Measure positive ink before the downstream solder-mask subtraction.

@@ -85,31 +85,43 @@ case "$1" in
         "$k" python3 tools/build_variants.py
         ;;
     variant-silk)
-        "$k" sh -ec 'for variant in build/variants/*; do
-            echo "Native silk: $variant"
-            python3 tools/check_silk.py --mask --pcb "$variant/tmr-coupon.kicad_pcb" --report "$variant/silk-clearance.json"
-        done'
+        "$k" python3 tools/check_variant_silk.py native
         ;;
     variant-gerber-silk)
-        "$k" sh -ec 'for variant in build/variants/*; do
-            echo "Plotted silk: $variant"
-            python3 tools/check_gerber_silk.py --plots "$variant/gerbers" --report "$variant/gerber-silk.json"
-        done'
+        "$k" python3 tools/check_variant_silk.py gerber
         ;;
     variant-widths)
-        "$k" sh -ec 'python3 ../../silkscreen-patterns/check_widths.py --overlay build/variants/*/?-decoration.svg'
+        "$k" python3 tools/check_variant_silk.py widths
+        ;;
+    silk-faults)
+        "$k" python3 tools/test_silk_geometry.py
         ;;
     variant-layers)
         "$k" python3 tools/check_variant_layers.py
         ;;
     reproducibility)
         set -- bom.csv tmr-coupon.kicad_pcb "$sch" tmr-coupon.kicad_pro tmr-coupon.kicad_dru \
-            TmrHalfSymbols.kicad_sym TmrHalf.pretty/*.kicad_mod fab/tmr-coupon-revA-gerbers.zip \
+            fp-lib-table sym-lib-table TmrHalfSymbols.kicad_sym TmrHalf.pretty/*.kicad_mod fab/tmr-coupon-revA-gerbers.zip \
             fab/tmr-coupon-revA-bom-jlc.csv fab/tmr-coupon-revA-cpl-jlc.csv \
             docs/board-top.png docs/board-bottom.png docs/schematic.png reports/*
         git ls-files --error-unmatch -- "$@" >/dev/null
         if ! git diff --exit-code HEAD -- "$@"; then
             echo "Committed coupon outputs are stale. Run tools/build.sh and commit the regenerated outputs." >&2
+            exit 1
+        fi
+        # Reject any leftover checked-in, untracked or ignored output, except
+        # the known intermediate trees and machine-local caches.
+        prefix=$(git rev-parse --show-prefix)
+        status=$(git status --porcelain --untracked-files=all --ignored=matching -- .)
+        unexpected=$(printf '%s\n' "$status" | while IFS= read -r entry; do
+            case "$entry" in
+                ''|"!! ${prefix}build/"|"!! ${prefix}fab/gerbers/"|\
+                "!! ${prefix}tmr-coupon.kicad_prl"|"!! ${prefix}tools/__pycache__/") ;;
+                *) printf '%s\n' "$entry" ;;
+            esac
+        done)
+        if [ -n "$unexpected" ]; then
+            printf 'Coupon build left unexpected files or edits:\n%s\n' "$unexpected" >&2
             exit 1
         fi
         ;;

@@ -2,8 +2,14 @@ name: TMR coupon
 
 on:
   push:
-    branches: [main, 'ci/coupon-scratch*']
+    branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      revision:
+        description: Optional repository SHA to check out when calling this workflow.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -18,9 +24,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.revision || github.sha }}
       - name: Build pinned KiCad image
         run: sh tools/ci.sh image
       - name: Generate schematic and BOM
@@ -61,20 +68,22 @@ jobs:
         run: sh tools/ci.sh render-base
       - name: Plot and render decorative variants
         run: sh tools/ci.sh variants
-      - name: Variant PCB silkscreen and keepouts
+      - name: Variant PCB functional legend inventory
         run: sh tools/ci.sh variant-silk
-      - name: Variant Gerber silkscreen
+      - name: Variant Gerber silkscreen and plotted keepouts
         run: sh tools/ci.sh variant-gerber-silk
       - name: Variant decorative ink width
         run: sh tools/ci.sh variant-widths
+      - name: Silkscreen geometry fault controls
+        run: sh tools/ci.sh silk-faults
       - name: Variant non-silk layer identity
         run: sh tools/ci.sh variant-layers
       - name: Reproduce committed outputs
         run: sh tools/ci.sh reproducibility
       - name: Upload functional base outputs to GitHub
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tmr-coupon-functional
+          name: tmr-coupon-functional-${{ github.event_name }}-${{ inputs.revision || github.sha }}
           if-no-files-found: error
           path: |
             tmr-half/coupon/fab/*-gerbers.zip
@@ -82,9 +91,9 @@ jobs:
             tmr-half/coupon/bom.csv
             tmr-half/coupon/docs/*.png
       - name: Upload decorative outputs to GitHub
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tmr-coupon-decorative
+          name: tmr-coupon-decorative-${{ github.event_name }}-${{ inputs.revision || github.sha }}
           if-no-files-found: error
           path: |
             tmr-half/coupon/build/variants/*/*-gerbers.zip
@@ -95,8 +104,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.revision || github.sha }}
       - name: Compile pinned nice!nano validation shield
         run: sh tools/check_zmk.sh
