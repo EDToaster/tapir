@@ -165,9 +165,10 @@ D21 calls for hand fitting six TI `DRV5055A3QDBZR` sensors. [DigiKey Canada 296-
 
 ### Decorative silkscreen
 
-The committed board carries functional silkscreen only, including polarity, pin 1,
-LED orientation, labels and the order-number placeholder. Two optional build-time
-variants, `truchet-offset` and `truchet-cross`, apply separate crops of the
+The committed board carries functional silkscreen only, including pin 1, LED
+orientation, labels and the order-number placeholder. The battery connector
+polarity, switch positions and reverse-polarity warning are marked on the underside.
+Two optional build-time variants, `truchet-offset` and `truchet-cross`, apply separate crops of the
 [quadtree Truchet pattern](../../silkscreen-patterns/) to both sides. Each has its
 own fabrication ZIP and renders. No ordering default has been chosen.
 
@@ -226,7 +227,7 @@ After owner release, verify the fabricator preview against `fab/tmr-coupon-revA-
 
 Use a compatible single-cell LiPo. Leave the module's charge-boost jumper open. The genuine nice!nano normally charges at about 100 mA and its boost setting is about 500 mA ([nice!nano FAQ](https://nicekeyboards.com/docs/nice-nano/faq/) and [battery guidance](https://nicekeyboards.com/docs/nice-nano/)). The [documented SuperMini version](https://wiki.icbbuy.com/doku.php?id=developmentboard:nrf52840) lists 100 mA normally and 300 mA with boost. Check both the module and the battery manufacturer's allowed charge current before using battery power. The switch is C&K PCM12SMTR, rated 300 mA at 6 V DC ([manufacturer datasheet, pp. 1–2](https://www.littelfuse.com/assetdocs/littelfuse-ck-slide-pcm-series-datasheet?assetguid=d2f6a96c-7a9a-4c4e-a5aa-4fe3075dffe5), **drawing**); 300 mA would use its entire current rating and 500 mA exceeds it. [JLCPCB C221841](https://jlcpcb.com/partdetail/CK-PCM12SMTR/C221841) showed 7,232 in stock, Extended, minimum one on 2026-11-27.
 
-1. Unplug USB. Set S1 to OFF. Verify the lever positions at the switch terminals with continuity while the board is unpowered. Compare the loose pack contacts with the connector's `+` marking using a meter. JST-PH plugs come wired in both polarities ([SparkFun JST-PH guide](https://learn.sparkfun.com/tutorials/single-cell-lipo-battery-care/jst-ph-connectors)).
+1. Unplug USB. Use the underside `ON`/`OFF` markings to set S1 to OFF. Verify the lever positions at the switch terminals with continuity while the board is unpowered. Use a meter to compare the loose pack contacts with the underside `+` marking at J1. JST-PH plugs come wired in both polarities ([SparkFun JST-PH guide](https://learn.sparkfun.com/tutorials/single-cell-lipo-battery-care/jst-ph-connectors)).
 2. With USB still unplugged and S1 still OFF, plug in the pack. The reverse-polarity warning LED must stay dark. If it lights, unplug the pack and stop.
 3. Confirm with a meter that J1 pin 1 is positive relative to board GND, using accessible pads or test points. A dark LED alone does not prove correct polarity. If the reading is missing, negative or unclear, unplug the pack and investigate. Switch on only after a positive meter reading.
 

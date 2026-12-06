@@ -33,6 +33,7 @@ Last updated 2026-12-05.
 | D21 | Add six hand-fit, switched per-key pixels to the 1.2 mm bare coupon | Proposed | Use the module's 3.3 V through a default-off Q4 and the LED reservoir. Use P0.06 for data and P0.08 for the independent gate. The available reverse-mount 4960 is a single-source 10-pack and off-spec at 3.3 V; default dark, then capped one-key testing only. See [lighting evidence](coupon/docs/lighting.md) and T9. |
 | D22 | Keep functional-only coupon exports in git and require CI to reproduce them; publish optional decorative variants as build artifacts | Proposed | The pinned build compares regenerated CAD, fab files, reports and renders byte-for-byte against the commit. Each variant is plotted independently and its copper, mask, paste, drill and outline bytes must match the base. See [Coupon CI](coupon/CI.md). GitHub artifacts only; no fabrication action. |
 | D22a | Pick the ordering-default silk | Open | The functional base, `truchet-offset` and `truchet-cross` are validation outputs. The owner chooses the ordering default after inspecting the renders; CI makes no selection. |
+| D22b | Keep the battery and switch cues on the assembly side only | Proposed | The owner approved removing the duplicate top-side polarity and switch positions and the `BATTERY` locator. The bottom-side marks next to J1/S1/D1 remain available for assembly and the [first-connection checks](coupon/README.md#optional-battery). |
 
 ## Sensor placement
 

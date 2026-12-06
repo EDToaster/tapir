@@ -18834,39 +18834,6 @@
 			)
 		)
 	)
-	(gr_text "OFF"
-		(at 165.25 144.7 0)
-		(layer "F.SilkS")
-		(uuid "ad389128-4351-5b60-8950-69cab8b8b2d3")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "ON"
-		(at 169.75 144.7 0)
-		(layer "F.SilkS")
-		(uuid "6e4f052b-9927-51b1-889d-470319bb444c")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "BATTERY"
-		(at 170.9 138.9 0)
-		(layer "F.SilkS")
-		(uuid "9a367867-526a-5fa5-8c95-83f48cba9776")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "USB"
 		(at 174.62 101.3 0)
 		(layer "F.SilkS")
@@ -19042,28 +19009,6 @@
 				(thickness 0.15)
 			)
 			(justify right)
-		)
-	)
-	(gr_text "-"
-		(at 176 138.85 0)
-		(layer "F.SilkS")
-		(uuid "88e704cd-3393-58a4-8725-4fe593c14748")
-		(effects
-			(font
-				(size 1.2 1.2)
-				(thickness 0.18)
-			)
-		)
-	)
-	(gr_text "+"
-		(at 178 138.85 0)
-		(layer "F.SilkS")
-		(uuid "e6957799-9b68-58c1-b02b-d06018034116")
-		(effects
-			(font
-				(size 1.2 1.2)
-				(thickness 0.18)
-			)
 		)
 	)
 	(gr_text "K1"

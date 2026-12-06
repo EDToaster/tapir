@@ -19,7 +19,7 @@
         "SW5": 0.0,
         "SW6": 0.0
       },
-      "via_holes_under_ink": 14
+      "via_holes_under_ink": 13
     }
   },
   "passed": true,

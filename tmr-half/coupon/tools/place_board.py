@@ -258,10 +258,8 @@ def build():
     label(b, f"TMR HALF COUPON  REV {REV}", 47.5, 44.6, F, 1.0)
     label(b, "github.com/EDToaster/tapir", 47.5, 46.7, F, 1.0)
     # J1 pad 1 (battery +) is at x = 78, pad 2 (battery -) at x = 76; S1 pin 1 (ON throw) is at x = 69.75.
-    for layer in (F, B):
-        label(b, "+", 78.0, 38.85, layer, 1.2); label(b, "-", 76.0, 38.85, layer, 1.2)
-        label(b, "ON", 69.75, 44.7, layer, 0.8); label(b, "OFF", 65.25, 44.7, layer, 0.8)
-    label(b, "BATTERY", 70.9, 38.9, F, 1.0)
+    label(b, "+", 78.0, 38.85, B, 1.2); label(b, "-", 76.0, 38.85, B, 1.2)
+    label(b, "ON", 69.75, 44.7, B, 0.8); label(b, "OFF", 65.25, 44.7, B, 0.8)
     label(b, "CHECK POLARITY", 75.0, 35.0, B, 1.0)
     label(b, "POLARITY", 88.0, 43.8, B, 1.0)
     # Bottom silkscreen is mirrored so it reads correctly from the bottom.
