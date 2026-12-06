@@ -1,0 +1,8 @@
+{
+  "battery": ["J1", "S1", "Q3", "D1", "R14", "R15"],
+  "not_purchased": {
+    "A1": "Owner-supplied controller (including its battery input on BAT_SW)",
+    "J2": "Bare reset pads",
+    "J3": "Bare debug pads; optional header sourced separately"
+  }
+}

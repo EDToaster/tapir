@@ -23,6 +23,8 @@ case "$1" in
             python3 tools/project.py
             python3 tools/schematic.py
             kicad-cli sch export netlist --format kicadxml -o build/netlist.xml tmr-coupon.kicad_sch
+            kicad-cli sch export bom --fields Reference,MPN,DNP --labels Ref,MPN,DNP \
+                --ref-range-delimiter "" -o build/digikey-schematic.csv tmr-coupon.kicad_sch
         '
         ;;
     erc)
@@ -40,6 +42,12 @@ case "$1" in
         ;;
     critical-faults)
         "$k" python3 tools/check_critical_faults.py "$netlist"
+        ;;
+    digikey-boms)
+        "$k" python3 tools/digikey_bom.py
+        ;;
+    digikey-bom-faults)
+        "$k" python3 tools/test_digikey_bom.py
         ;;
     generate-board)
         "$k" sh -ec 'python3 tools/place_board.py; python3 tools/frozen_copper.py'
@@ -103,6 +111,7 @@ case "$1" in
         set -- bom.csv tmr-coupon.kicad_pcb "$sch" tmr-coupon.kicad_pro tmr-coupon.kicad_dru \
             fp-lib-table sym-lib-table TmrHalfSymbols.kicad_sym TmrHalf.pretty/*.kicad_mod fab/tmr-coupon-revA-gerbers.zip \
             fab/tmr-coupon-revA-bom-jlc.csv fab/tmr-coupon-revA-cpl-jlc.csv \
+            fab/digikey-bom-usb-only.csv fab/digikey-bom-with-battery.csv \
             docs/board-top.png docs/board-bottom.png docs/schematic.png reports/*
         git ls-files --error-unmatch -- "$@" >/dev/null
         if ! git diff --exit-code HEAD -- "$@"; then

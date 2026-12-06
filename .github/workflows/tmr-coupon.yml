@@ -42,6 +42,10 @@ jobs:
         run: sh tools/ci.sh led-faults
       - name: Critical connection fault injections
         run: sh tools/ci.sh critical-faults
+      - name: Generate and verify DigiKey USB-only and battery BOMs
+        run: sh tools/ci.sh digikey-boms
+      - name: DigiKey BOM fault controls
+        run: sh tools/ci.sh digikey-bom-faults
       - name: Generate routed two-layer PCB
         run: sh tools/ci.sh generate-board
       - name: Design rules (DRC)

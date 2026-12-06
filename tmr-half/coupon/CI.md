@@ -16,6 +16,8 @@ stages shown below. The ZMK check runs independently with `sh tools/check_zmk.sh
 | `critical-connections` | Compare sensitive connections, passive values and DNP choices against independent circuit intent. |
 | `led-faults` | Prove disconnected/misordered pixels or the wrong supply are rejected, even where an incorrect manifest agrees with the schematic. |
 | `critical-faults` | Prove an incorrect Hall supply or swapped ADC connections are rejected. |
+| `digikey-boms` | Export both hand-build lists from KiCad's BOM; cross-check fitted MPN coverage against the netlist, require a DigiKey map entry, verify the option refs against battery nets and check written refs, identities and quantities. Only the exact battery group may differ in the two reference sets. |
+| `digikey-bom-faults` | Check rejection of missing mappings, missing fitted MPNs, wrong battery groups and a battery ref leaking into a shared USB-only SKU; also exercise DNP exclusion and pack rounding. |
 | `generate-board`, `drc` | Replay routing, refill zones and check KiCad rules, including thermal relief and unconnected nets. |
 | `parity` | Check the routed board against its schematic. |
 | `base-silk` | Require the [reviewed functional inventory](tools/functional-silk.json) and no board-level filled decorative polygons. Matches silkscreen side, text and its position/stroke, and per-footprint graphic geometry and counts, including polarity, pin-1 and LED cues, labels and `JLCJLCJLCJLC`. |
@@ -39,7 +41,8 @@ CI is the authority on whether they represent a fresh build. The workflow runs o
 pushes to main and on pull requests. A reusable entry point supports explicit
 revision validation by a separate caller; no scratch branch triggers this
 workflow directly.
-It publishes the base Gerber/drill ZIP, reference BOMs and CPL, and renders to
+It publishes the base Gerber/drill ZIP, reference BOMs and CPL, both DigiKey
+BOMs sized for two boards, and renders to
 GitHub; the decorative artifact contains a separately named ZIP and top/bottom
 renders for each configured variant. Artifact names include the event and checked-out
 SHA. For release evidence, use the committed export at the reviewed SHA or

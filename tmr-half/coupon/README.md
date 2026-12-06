@@ -196,7 +196,7 @@ and verifies that every non-silkscreen fabrication file matches the base.
 
 ## Fabrication release at JLCPCB
 
-D21 supersedes the earlier two-thickness and Economic PCB Assembly plan. Stop before any upload or order until the owner explicitly releases it. The planned order is one nominal 1.2 mm bare design with no stencil or assembly service. The JLC BOM/CPL are reference exports only; they exclude hand-fit RGB parts. Use [bom.csv](bom.csv) for the new DigiKey Canada IDs. The broader assembly-parts migration is separate.
+D21 supersedes the earlier two-thickness and Economic PCB Assembly plan. Stop before any upload or order until the owner explicitly releases it. The planned order is one nominal 1.2 mm bare design with no stencil or assembly service. The JLC BOM/CPL are reference exports only; they exclude hand-fit RGB parts. Use the separate [DigiKey lists](#digikey-hand-assembly-boms) for hand-build planning.
 
 After owner release, verify the fabricator preview against `fab/tmr-coupon-revA-gerbers.zip`: 92 × 50 mm, two copper layers, six closed optical windows, and the expected plated and non-plated holes. Check that the selected thickness is nominal 1.2 mm and no assembly, assembly rails or tooling holes were added. Inspect one bare board and dry-fit the switches and pixels before populating the rest.
 
@@ -204,6 +204,36 @@ After owner release, verify the fabricator preview against `fab/tmr-coupon-revA-
 - **Placement:** Match numbered pads, mux pin 1, all Hall pin 1 marks and all six pixel GND chamfers. Check both S1 locating pegs and free lever travel past the edge. Leave C11–C16 and C19/C20 unfitted.
 - **Battery and clone:** Reverse pack + USB + S1 on remains unprotected. Verify B+, 3.3 V VCC and P0.13 on the actual clone. Measure loaded module VCC and the sensor-rail cutoff over the intended battery range as in T5 and T9; do not rely on the unverified cell voltage allowance or presume the LDO can drive six pixels.
 - **Test firmware:** Plan the bare-metal T3/T6 timing test and separate T9 gate/strip test. Neither is replaced by the devicetree sketches.
+
+### DigiKey hand-assembly BOMs
+
+The functional CI artifact includes [USB-only (16 lines)](fab/digikey-bom-usb-only.csv)
+and [with battery (20 lines)](fab/digikey-bom-with-battery.csv), each sized for
+two boards. The [battery option](tools/bom-options.json) omits only J1, S1, Q3,
+D1, R14 and R15 in the USB-only build. Q3 and R14 share order lines with other
+refs, so removing six references removes four lines. Both lists keep all six
+ARGB pixels per board; the boards, owner-supplied nice!nano v2/clone and Gateron
+KS-33D switches are sourced separately, as are an optional cell, debug header
+and mechanical hardware.
+
+The checked-in [part map](tools/digikey-parts.csv) is for DigiKey Canada and
+does not replace the schematic MPNs or the legacy LCSC/JLC references. The
+proposed substitutions are in [D23](../design-decisions.md#decision-log).
+Quantity is the number of DigiKey selling units, rounded up to the configured
+order increment after adding at least one spare piece per line (**allowance**).
+The Adafruit 4960 line is in 10-packs: 12 pixels needed for two boards, so
+the list calls for two packs. Per-build Need is the actual piece count for
+all boards before spares. For DigiKey My Lists, map Quantity, Digi-Key Part
+Number and Customer Reference; do not map Per-build Need as the order quantity.
+Recheck stock and price at order time. The notes flag the single-source
+Adafruit pack and obsolete S1; neither list is a purchase authorization.
+
+From `tmr-half/coupon`, regenerate standard lists with
+`sh tools/ci.sh generate-schematic && sh tools/ci.sh digikey-boms`, or run
+`tools/build.sh` to rebuild everything. For another board count, run
+`tools/kicad.sh python3 tools/digikey_bom.py --boards 3 --output build/digikey-3`
+after the schematic export. Use an output directory under `build/` to leave
+the tracked two-board lists unchanged.
 
 ## Assembly and bring-up
 

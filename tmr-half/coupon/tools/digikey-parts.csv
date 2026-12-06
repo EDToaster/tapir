@@ -1,0 +1,21 @@
+mpn,digikey_pn,description,pieces_per_unit,order_multiple,spares,schematic_aliases,listing,notes
+CC0603KRX7R9BB104,311-1344-1-ND,Yageo 100 nF 50 V X7R 0603,1,25,1,CC0603KRX7R8BB104,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R9BB104/2103082,Proposed consolidation; 50 V part replaces the 25 V ARGB bypass
+CC0603KRX7R8BB105,311-1802-1-ND,Yageo 1 uF 25 V X7R 0603,1,10,1,CL10A105KB8NNNC,https://www.digikey.ca/en/products/detail/yageo/CC0603KRX7R8BB105/5195210,Proposed substitute for C9
+CL10C101JB8NNNC,1276-1008-1-ND,Samsung 100 pF 50 V C0G 0603,1,10,1,,https://www.digikey.ca/en/products/detail/samsung-electro-mechanics/CL10C101JB8NNNC/3886666,
+CL21A106KACLRNC,1276-2397-1-ND,Samsung 10 uF 25 V X5R 0805,1,5,1,,https://www.digikey.ca/en/products/detail/samsung-electro-mechanics/CL21A106KACLRNC/3888055,
+GRM31CR61A476KE15L,490-9673-1-ND,Murata 47 uF 10 V X5R 1206,1,10,1,,https://www.digikey.ca/en/products/detail/murata-electronics/GRM31CR61A476KE15L/4359666,
+RC0805FR-071RL,311-1.00CRCT-ND,Yageo 1 ohm 1% 0805,1,10,1,,https://www.digikey.ca/en/products/detail/yageo/RC0805FR-071RL/727443,
+RC0603FR-074R7L,YAG3371CT-ND,Yageo 4.7 ohm 1% 0603,1,10,1,0603WAF470KT5E,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-074R7L/5918374,
+RC0603JR-070RL,311-0.0GRCT-ND,Yageo 0 ohm jumper 0603,1,10,1,0603WAF0000T5E,https://www.digikey.ca/en/products/detail/yageo/RC0603JR-070RL/726675,
+RC0603FR-07100RL,311-100HRCT-ND,Yageo 100 ohm 1% 0603,1,10,1,0603WAF1000T5E,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-07100RL/726888,
+ERJ-3EKF4700V,P470HCT-ND,Panasonic 470 ohm 1% 0603,1,25,1,,https://www.digikey.ca/en/products/detail/panasonic-industry/ERJ-3EKF4700V/1746417,
+RC0603FR-071KL,311-1.00KHRCT-ND,Yageo 1 kohm 1% 0603,1,10,1,0603WAF1001T5E,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-071KL/726843,
+RC0603FR-0710KL,311-10.0KHRCT-ND,Yageo 10 kohm 1% 0603,1,25,1,0603WAF1002T5E,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-0710KL/726880,
+RC0603FR-07100KL,311-100KHRCT-ND,Yageo 100 kohm 1% 0603,1,25,1,0603WAF1003T5E,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-07100KL/726889,
+AO3401A,785-1001-1-ND,Alpha & Omega 30 V P-channel MOSFET SOT-23,1,10,1,,https://www.digikey.ca/en/products/detail/alpha-omega-semiconductor-inc/AO3401A/1855773,
+DRV5055A3QDBZR,296-50467-1-ND,TI linear Hall sensor DBZ SOT-23,1,5,1,,https://www.digikey.ca/en/products/detail/texas-instruments/DRV5055A3QDBZR/8567409,
+CD74HC4067SM96,296-9226-1-ND,TI 16-channel analog multiplexer SSOP-24,1,5,1,,https://www.digikey.ca/en/products/detail/texas-instruments/CD74HC4067SM96/390310,
+4960,1528-4960-ND,Adafruit SK6812MINI-E reverse-mount RGB pixels (10-pack),10,1,1,,https://www.digikey.ca/en/products/detail/adafruit-industries-llc/4960/14302512,Single source for this exact pack; recheck stock and price
+LTST-C191KRKT,160-1447-1-ND,Lite-On red LED 0603,1,10,1,KT-0603R,https://www.digikey.ca/en/products/detail/liteon/LTST-C191KRKT/386837,Proposed D1 substitute; confirm fit and polarity; continuous reverse bias not qualified
+S2B-PH-SM4-TB,455-S2B-PH-SM4-TBCT-ND,JST PH 2-pin 2 mm right-angle SMT header,1,3,1,S2B-PH-SM4-TB(LF)(SN),https://www.digikey.ca/en/products/detail/jst-sales-america-inc/S2B-PH-SM4-TB/926655,JST specifies (LF)(SN) on the label
+PCM12SMTR,401-2016-1-ND,C&K SPDT slide switch 300 mA 6 V,1,3,1,,https://www.digikey.ca/en/products/detail/c-k/PCM12SMTR/1640112,Obsolete at DigiKey; recheck stock before relying on battery build
