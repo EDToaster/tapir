@@ -8,7 +8,7 @@ This file tells the story. The authoritative records stay where they were:
 - [analog-readout.md](analog-readout.md): the readout reasoning and arithmetic
 - [coupon/README.md](coupon/README.md): the coupon's circuit, layout, ordering steps and test plan
 
-State as of 2026-11-28: the third independent review pass (at commit `764da23`) found no file defect and ended "ready with conditions". The Proposed D20 Hall substitution came after that pass and had its own independent review (at `504b57d`), also "ready with conditions": no blockers or major findings, four minor findings and seven nits. The independent recheck confirmed that fix round 1 (`a383325`) closed m1–m4, n1, n2 and n4–n6 and kept the "ready with conditions" verdict. N3 (first-article pad 3 inspection) and n7 (TMR and sensor-power wording) remain owner items. See the coupon README's [Before you pay](coupon/README.md#before-you-pay) list for the remaining bench and owner checks. Nothing has been ordered, built or measured, so every electrical and magnetic number here is a **drawing** value or an estimate unless it says otherwise.
+State as of 2026-11-28: the third independent review pass (at commit `764da23`) found no file defect and ended "ready with conditions". The D20 Hall substitution came after that pass and had its own independent review (at `504b57d`), also "ready with conditions": no blockers or major findings, four minor findings and seven nits. The independent recheck confirmed that fix round 1 (`a383325`) closed m1–m4, n1, n2 and n4–n6 and kept the "ready with conditions" verdict. N3 (first-article pad 3 inspection) and n7 (TMR and sensor-power wording) remain owner items. See the coupon README's [Before you pay](coupon/README.md#before-you-pay) list for the remaining bench and owner checks. Nothing has been ordered, built or measured, so every electrical and magnetic number here is a **drawing** value or an estimate unless it says otherwise.
 
 ## Decisions at a glance
 
@@ -20,19 +20,19 @@ State as of 2026-11-28: the third independent review pass (at commit `764da23`) 
 | Switch | Gateron Low Profile Magnetic Jade Pro, KS-33D (D4) | Decided | MX-style stem, low profile, same switch as Partial-Gauss |
 | Sensor placement | 4.40 mm south of the switch centre, bottom side (D5) | Decided | Partial-Gauss footprint; lies inside Gateron's sensor zone |
 | Original sensor | MDT TMR2617S-AAC-0.500-500, SOT-23-3 (D6) | Decided | Original low-current choice; formal supersession pending owner approval |
-| Coupon sensor substitution | TI DRV5055A3QDBZR, DBZ SOT-23 (D20) | Proposed | JLCPCB denied the MDT preorder; C266128 preserves the routed pinout and placement |
-| Readout | Two CD74HC4067SM96 16:1 muxes, shared select lines, one ADC pin each (D7) | Proposed | Only three analog pins are free; the ADC draws no steady current so a cheap mux is enough |
+| Coupon sensor substitution | TI DRV5055A3QDBZR, DBZ SOT-23 (D20) | Decided | JLCPCB denied the MDT preorder; C266128 preserves the routed pinout and placement |
+| Readout | Two CD74HC4067SM96 16:1 muxes, shared select lines, one ADC pin each (D7) | Decided | Only three analog pins are free; the ADC draws no steady current so a cheap mux is enough |
 | Firmware | ZMK on the coupon, then Rust (embassy) with WebUSB settings (D8) | Decided | ZMK gets the coupon scanning without new code; Rust fixes reflash-to-change-threshold |
-| Sensor power | Switched rail; validate pulsing for battery (D9) | Proposed | The Hall build's always-on draw is much higher than the original TMR estimate |
-| Test coupon | 2 × 3 keys before the full board (D10) | Proposed | Field strength, settling, noise and pulsing are all unmeasured |
-| Test firmware | Small bare-metal program for timing tests (D11) | Proposed | ZMK cannot do microsecond delays or drive the rail pins |
-| Thickness | Build only the nominal 1.2 mm bare D21 coupon (D12) | Proposed | The earlier two-thickness test is superseded; Gateron's drawing uses 1.2 mm |
-| Battery input | Series P-FET, reversed-polarity LED, 300 mA slide switch (D13, D15) | Proposed | Found in review, see [Battery path](#battery-path) |
-| Rail control pins | P0 pins on the full board (D14) | Proposed | P1.04 is a low-frequency-only pin |
-| Mux channel order | Grounded inputs between live keys on the coupon (D16) | Proposed | Lets the route keep analog and address lines apart |
-| Route | Keep the reviewed two-layer route and show its ground-reference gaps (D17) | Proposed | Seven of ten analog nets stay below the 80 % opposite-layer ground goal; accepted for a coupon |
-| Warning LED | Accept continuous 4.2 V reverse bias on D1, no series diode (D18) | Proposed | 0.8 V inside its 5 V rating; verified by a bench self-test instead |
-| Address pulls | S0–S3 pull-downs on the 28-key board, not the coupon (D19) | Proposed | Lines float in reset and sleep on rev A |
+| Sensor power | Switched rail; validate pulsing for battery (D9) | Decided | The Hall build's always-on draw is much higher than the original TMR estimate |
+| Test coupon | 2 × 3 keys before the full board (D10) | Decided | Field strength, settling, noise and pulsing are all unmeasured |
+| Test firmware | Small bare-metal program for timing tests (D11) | Decided | ZMK cannot do microsecond delays or drive the rail pins |
+| Thickness | Build only the nominal 1.2 mm bare D21 coupon (D12) | Decided | The earlier two-thickness test is superseded; Gateron's drawing uses 1.2 mm |
+| Battery input | Series P-FET, reversed-polarity LED, 300 mA slide switch (D13, D15) | Decided | Found in review, see [Battery path](#battery-path) |
+| Rail control pins | P0 pins on the full board (D14) | Decided | P1.04 is a low-frequency-only pin |
+| Mux channel order | Grounded inputs between live keys on the coupon (D16) | Decided | Lets the route keep analog and address lines apart |
+| Route | Keep the reviewed two-layer route and show its ground-reference gaps (D17) | Decided | Seven of ten analog nets stay below the 80 % opposite-layer ground goal; accepted for a coupon |
+| Warning LED | Accept continuous 4.2 V reverse bias on D1, no series diode (D18) | Decided | 0.8 V inside its 5 V rating; verified by a bench self-test instead |
+| Address pulls | S0–S3 pull-downs on the 28-key board, not the coupon (D19) | Decided | Lines float in reset and sleep on rev A |
 
 ## Sensor and magnetics
 

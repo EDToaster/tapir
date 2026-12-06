@@ -10,7 +10,7 @@ Each DRV5055A3 on the D20 coupon puts out a voltage that tracks how far its key 
 
 | Option | Fits nice!nano? | Verdict |
 | --- | --- | --- |
-| Two 16:1 muxes, shared select lines, two ADC pins | Yes: 4 select GPIOs, 2 analog pins, 4 spare channels | **Proposed.** Matches the [zmk-feature-hall-effect](https://github.com/cr3eperall/zmk-feature-hall-effect) driver. It requests one multichannel ADC read at each shared mux address. |
+| Two 16:1 muxes, shared select lines, two ADC pins | Yes: 4 select GPIOs, 2 analog pins, 4 spare channels | **Decided (D7).** Matches the [zmk-feature-hall-effect](https://github.com/cr3eperall/zmk-feature-hall-effect) driver. It requests one multichannel ADC read at each shared mux address. |
 | Parallel 8:1 muxes, one ADC pin each | No: 28 keys need 4 muxes and 4 analog pins, and only 3 are free | This is the libhmk layout. [GRIDDLE LX](https://erfi.dev/reference/griddle-lx-hall-effect-keyboard/) notes that all four boards in libhmk's tree use it, but it suits MCUs with more ADC pins. |
 | External multi-channel SPI or I2C ADC | Yes | Adds cost, power and a driver neither ZMK module has. The internal 12-bit SAADC is expected to provide about 700–1130 counts of nominal Hall travel; measure before adding hardware. |
 | Precision low-resistance mux (for example ADI [ADG706](https://www.analog.com/en/products/adg706.html), 2.5 Ω, specified from 1.8 V) | Yes | Specified at 3.3 V, but several times the price. Low on-resistance buys nothing here (see below). Keep it as the fallback if the HC part misbehaves at 3.3 V. |
@@ -41,7 +41,7 @@ The ZMK driver uses `k_usleep` for `address-to-read-delay`. The elapsed delay de
 
 If the smallest trigger step is near the observed noise, try averaging and use T2 to find the smallest useful window. Averaging reduces random noise when samples are sufficiently independent. It cannot be sized from the peak-to-peak datasheet value alone. Taking extra samples costs ADC time, and averaging across scans adds response delay. Record peak-to-peak noise, RMS noise and scan time with the proposed filter. Check rapid-trigger thresholds against measured counts per millimetre in the part of travel they use.
 
-## Proposed part
+## Chosen part
 
 **TI CD74HC4067SM96**, 16:1, SSOP-24, 2–6 V supply, signals from GND to VCC (**drawing**, [TI datasheet](https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf)). LCSC C98457 listed 1,257 in stock from $0.3039 on 2026-11-27 ([LCSC](https://www.lcsc.com/product-detail/C98457.html)). Others have built Gateron LP magnetic Jade boards on it ([r/AskElectronics](https://www.reddit.com/r/AskElectronics/comments/1rwy1st/ortholinear_hall_effect_keyboard/)).
 

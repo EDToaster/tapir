@@ -1,8 +1,8 @@
 # TMR half test coupon, rev A
 
-A 2 × 3 key test board for the [TMR half](../README.md) keyboard. It tests the proposed DRV5055A3 Hall sensor, dual 16:1 muxes and switchable sensor rails before choosing the 28-key board configuration in [design-decisions.md](../design-decisions.md).
+A 2 × 3 key test board for the [TMR half](../README.md) keyboard. It tests the DRV5055A3 Hall sensor, dual 16:1 muxes and switchable sensor rails before choosing the 28-key board configuration in [design-decisions.md](../design-decisions.md).
 
-**D21 is ready with conditions, not for ordering.** The six-pixel two-layer design passed the software gates and independent review. The hand-rerouted Hall copper and changed reference CPL await owner re-approval. Proposed D21 is for nominal 1.2 mm bare boards and hand soldering only; nothing has been measured on hardware ([AGENTS.md](../AGENTS.md)).
+**D21 is ready with conditions; ordering still needs the owner's explicit release.** The six-pixel two-layer design passed the software gates and independent review. The owner re-approved the hand-rerouted Hall copper and changed reference CPL (D17) on 2026-12-05. D21 is for nominal 1.2 mm bare boards and hand soldering only; nothing has been measured on hardware ([AGENTS.md](../AGENTS.md)).
 
 ![Top side](docs/board-top.png)
 
@@ -15,7 +15,7 @@ The schematic is [tmr-coupon.kicad_sch](tmr-coupon.kicad_sch) ([picture](docs/sc
 | Question | How the coupon answers it |
 | --- | --- |
 | How strong is the field at rest and at bottom-out? | Six Hall cells at the Partial-Gauss position. T1 measures travel swing and A3 clipping margin on the nominal 1.2 mm coupon. |
-| Is the cheap 74HC4067 fast enough? | Both muxes are the CD74HC4067SM96 proposed in D7, wired the way the full board would be. |
+| Is the cheap 74HC4067 fast enough? | Both muxes are the CD74HC4067SM96 chosen in D7, wired the way the full board would be. |
 | How quiet is the baseline build? | Both rails use 100 nF per sensor. Direct output-capacitor positions are empty per TI's stability guidance. T2 measures noise and any benefit from averaging. |
 | What does pulsing the sensor power cost? | Each rail has a switch, a 4.7 Ω current shunt and a voltage monitor. T5 measures current; T6 checks when a key reading becomes valid after power-on. |
 | Does an RC filter in front of the ADC help? | 0 Ω links and empty capacitor pads sit at both ADC inputs. |
@@ -99,7 +99,7 @@ Design rules used, against [JLCPCB's published limits](https://jlcpcb.com/capabi
 
 The [analog layout gate](tools/check_analog.py) measures track and via proximity from address/control, reset, battery, rails, gates, MON and LED nets, including MON and AIN_SPARE as victims. A sensor's own supply near its VCC pad is reported separately within a 1.5 mm escape radius (**allowance**). Historical exceptions are specific to their net pairs; D21 does not waive them or the original ground-reference floors. Do not sample during reset or VCC transitions. T2–T4 and T9 still have to measure actual signal effects.
 
-The table gives the pre-Hall geometry, Hall-only D20 copper, and the proposed D21 route. These are CAD measurements, not bench results. The regression floors are unchanged.
+The table gives the pre-Hall geometry, Hall-only D20 copper, and the D21 route. These are CAD measurements, not bench results. The regression floors are unchanged.
 
 | Net | Original coverage (%) | D20 coverage (%) | D21 coverage (%) | Regression floor (%) |
 | --- | ---: | ---: | ---: | ---: |
@@ -196,7 +196,7 @@ and verifies that every non-silkscreen fabrication file matches the base.
 
 ## Fabrication release at JLCPCB
 
-D21 supersedes the earlier two-thickness and Economic PCB Assembly plan. Stop before any upload or order unless the owner releases the revised D17 route and changed reference CPL. The proposed order is one nominal 1.2 mm bare design with no stencil or assembly service. The JLC BOM/CPL are reference exports only; they exclude hand-fit RGB parts. Use [bom.csv](bom.csv) for the new DigiKey Canada IDs. The broader assembly-parts migration is separate.
+D21 supersedes the earlier two-thickness and Economic PCB Assembly plan. Stop before any upload or order until the owner explicitly releases it. The planned order is one nominal 1.2 mm bare design with no stencil or assembly service. The JLC BOM/CPL are reference exports only; they exclude hand-fit RGB parts. Use [bom.csv](bom.csv) for the new DigiKey Canada IDs. The broader assembly-parts migration is separate.
 
 After owner release, verify the fabricator preview against `fab/tmr-coupon-revA-gerbers.zip`: 92 × 50 mm, two copper layers, six closed optical windows, and the expected plated and non-plated holes. Check that the selected thickness is nominal 1.2 mm and no assembly, assembly rails or tooling holes were added. Inspect one bare board and dry-fit the switches and pixels before populating the rest.
 
@@ -263,7 +263,7 @@ The proposed ZMK build in calibration mode can capture raw counts for T1, T2, T4
 | T7 | Supply sensitivity and scan cutoff | Keep a key fixed and compare stable USB-only and battery-only operation. Compare raw key and MON readings and the corrected ratio above the T5 floor. Vary cell voltage across the floor, log loaded module VCC versus cell voltage, and reconfirm the lowest cell voltage that keeps every sensor at or above 3.0 V throughout sampling under the intended scan mode. | Keep corrected position within the T2 step budget above cutoff and report how much correction helps. Verify firmware suspends scanning below the measured floor with margin. The narrower Hall supply window can cut off scanning before the cell is exhausted; a 3.3–3.4 V floor is an unverified allowance because the clone LDO is unknown. |
 | T8 | Battery path | Follow the first-connection procedure. With correctly wired pack and USB unplugged, check that S1 enables pack operation and OFF stops it. Confirm USB-only operation with the pack disconnected. Then check for charging with the correctly wired, partly discharged pack and S1 on. Verify charge indication or measured charge current without shorting the pack; leave boost open. | Each power mode works as expected; observed charge current is within both the module/switch rating and the pack's charge limit. The warning LED is dark with the correctly wired pack. Never test a reversed pack with USB attached. |
 
-### T9: Per-key lighting (Proposed)
+### T9: Per-key lighting
 
 1. Photograph and identify the clone's LDO marking and record its verified rating, dropout and operating conditions if identifiable; otherwise label it unknown. Do not infer the regulator from the genuine module. Inspect fit, chamfer, all windows, minimum web, PCB thickness and switch seating. Capture fixed-position Hall readings with the LEDs absent, installed but unpowered, and powered, to separate metal leadframe effects from current effects.
 2. Verify dark at POR, hard reset, suspend and battery cutoff; observe DATA, Q4 gate and LED rail. During a cold VCC step with EN high-Z, scope VGS and check for no unintended rail rise or flash; after releasing EN in a powered test, record the threshold-crossing and discharge delays and verify LED_3V3 < 0.3 V within 5 s (proposed bench allowance). Check cold-start inrush from below 0.1 V and record peak R18 current, LED rail bulk discharge, and clone VCC at Q4 during LED power up. Scope the first and final DIN for latch/data margin and drive-low shutdown. Do not intentionally drive DIN high while the installed string is unpowered.

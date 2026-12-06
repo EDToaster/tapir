@@ -1,6 +1,6 @@
-# Rev A coupon: switched per-key RGB (Proposed D21)
+# Rev A coupon: switched per-key RGB (D21)
 
-This is a proposed 1.20 mm bare-board, iron-assembled experiment. The only possible USB input is the module's own USB-C. The LiPo still uses J1. The LEDs default dark on either source; only enable them for the documented bench test. The two-layer design passed the PCB and Hall-reference geometry gates, but no result here is a physical measurement and owner approval is required before ordering.
+This is a 1.20 mm bare-board, iron-assembled experiment. The only possible USB input is the module's own USB-C. The LiPo still uses J1. The LEDs default dark on either source; only enable them for the documented bench test. The two-layer design passed the PCB and Hall-reference geometry gates, but no result here is a physical measurement and owner approval is required before ordering.
 
 ## What goes on the board
 
